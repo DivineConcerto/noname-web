@@ -64,7 +64,19 @@ export function validateChoiceResponse(
     return { valid: true };
   }
 
-  if (request.selectCardRange) {
+  const isPlay = request.kind === "chooseToUse" || request.kind === "chooseToRespond";
+  if (response.skill !== undefined) {
+    if (!isPlay || !request.candidateSkills?.includes(response.skill)) {
+      return { valid:false, reason:"该技能不能在此窗口发动" };
+    }
+    if (response.cardIds?.length || response.targetIds?.length) {
+      return { valid:false, reason:"请先选择技能，再按照技能要求选牌或目标" };
+    }
+  } else if (isPlay && (!response.cardIds || response.cardIds.length === 0)) {
+    return { valid:false, reason:"请选择一张牌或一个可用技能" };
+  }
+
+  if (request.selectCardRange && !response.skill) {
     const [min, max] = request.selectCardRange;
     const selected = response.cardIds ?? [];
     if (selected.length < min || selected.length > max) {

@@ -537,8 +537,12 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
     "name": "龙胆",
     "desc": "你可以将【杀】当【闪】、【闪】当【杀】使用或打出。"
   },
+  "longdan_sha": {
+    "name": "龙胆·杀",
+    "desc": ""
+  },
   "longdan_shan": {
-    "name": "龙胆",
+    "name": "龙胆·闪",
     "desc": ""
   },
   "mashu": {
@@ -619,11 +623,11 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "wushuang": {
     "name": "无双",
-    "desc": "锁定技，你使用【杀】需两张【闪】抵消；你使用【决斗】对方每次需打出两张【杀】。"
+    "desc": "锁定技，你的【杀】需两张【闪】抵消；你参与【决斗】时，对方每次需打出两张【杀】。"
   },
   "lijian": {
     "name": "离间",
-    "desc": "出牌阶段限一次，你可以弃置一张牌并选择两名男性角色，视为其中一名对另一名使用【决斗】。"
+    "desc": "出牌阶段限一次，你可以弃置一张牌，令第二名男性对第一名男性使用不能被【无懈可击】响应的【决斗】。"
   },
   "biyue": {
     "name": "闭月",
@@ -651,11 +655,11 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "hongyan": {
     "name": "红颜",
-    "desc": "锁定技，你的黑桃牌视为红桃牌。"
+    "desc": "锁定技，你的黑桃牌和你的黑桃判定视为红桃。"
   },
   "buqu": {
     "name": "不屈",
-    "desc": "锁定技，当你处于濒死状态时，你可以翻开牌堆顶牌，若点数不同则回复至1体力。"
+    "desc": "锁定技，濒死向你求桃时亮出牌堆顶牌，若与已有创的点数不同则置为创并回复至1点体力，否则弃置；有创时手牌上限等于创数。"
   },
   "leiji": {
     "name": "雷击",
@@ -667,7 +671,11 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "huangtian": {
     "name": "黄天",
-    "desc": "主公技，群势力角色出牌阶段限一次可将一张【闪】或【闪电】交给你。"
+    "desc": "主公技，其他群势力角色出牌阶段可交给你一张【闪】或【闪电】；每个出牌阶段限收一次。"
+  },
+  "huangtian_give": {
+    "name": "黄天·献牌",
+    "desc": "将一张【闪】或【闪电】交给拥有「黄天」的主公，出牌阶段限一次。"
   },
   "guhuo": {
     "name": "蛊惑",
@@ -731,7 +739,7 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "xingshang": {
     "name": "行殇",
-    "desc": "当其他角色死亡时，你可以获得其所有牌。"
+    "desc": "当其他角色死亡时，你可以获得其所有手牌及装备。"
   },
   "fangzhu": {
     "name": "放逐",
@@ -739,7 +747,7 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "songwei": {
     "name": "颂威",
-    "desc": "主公技，其他魏势力角色判定牌为黑色时可令你摸一张牌。"
+    "desc": "主公技，其他魏势力角色判定为黑色时，其可令你摸一张牌。"
   },
   "huoshou": {
     "name": "祸首",
@@ -783,7 +791,7 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "wansha": {
     "name": "完杀",
-    "desc": "锁定技，你的回合内，只有濒死角色自己可以使用【桃】。"
+    "desc": "锁定技，你的回合内，除你与濒死角色外，其他角色不能使用【桃】。"
   },
   "luanwu": {
     "name": "乱武",
@@ -799,11 +807,15 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "tuntian": {
     "name": "屯田",
-    "desc": "当你于回合外失去手牌后，你可以进行判定：若不为红桃，你的【田】标记+1（计算距离-1）。"
+    "desc": "回合外失去手牌或装备后，可以判定：若不为红桃，将判定牌置为一张「田」；你与其他角色的距离减去田数。"
   },
   "zaoxian": {
     "name": "凿险",
-    "desc": "觉醒技，准备阶段若【田】数达到3，你减1点体力上限并摸两张牌。"
+    "desc": "觉醒技，准备阶段，若有至少三张「田」，你失去1点体力上限并获得【急袭】。"
+  },
+  "jixi": {
+    "name": "急袭",
+    "desc": "出牌阶段，你可以将一张「田」当【顺手牵羊】使用。"
   },
   "tiaoxin": {
     "name": "挑衅",
@@ -1011,7 +1023,11 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "zhiti": {
     "name": "止啼",
-    "desc": "锁定技，你攻击范围内已受伤的角色手牌上限-1。"
+    "desc": "锁定技，你攻击范围内其他已受伤角色手牌上限-1。"
+  },
+  "zhiti_in_range": {
+    "name": "止啼·手牌上限",
+    "desc": ""
   },
   "longnu": {
     "name": "龙怒",
@@ -1027,7 +1043,7 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "jiushi": {
     "name": "酒诗",
-    "desc": "当你受到伤害后若武将牌背面朝上，你可翻回正面并摸一张牌；出牌阶段可翻面视为使用【酒】。"
+    "desc": "正面朝上时，可以翻面视为使用【酒】；背面朝上时受到伤害后，可以翻回正面。"
   },
   "jueqing": {
     "name": "绝情",
@@ -1091,7 +1107,7 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "faen": {
     "name": "法恩",
-    "desc": "当有角色翻面或横置时，你可以令其摸一张牌。"
+    "desc": "当有角色翻回正面或横置时，你可以令其摸一张牌。"
   },
   "enyuan": {
     "name": "恩怨",
@@ -1319,7 +1335,7 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "chongzhen": {
     "name": "冲阵",
-    "desc": "当你发动【龙胆】后，你可以获得对方的一张手牌。"
+    "desc": "当你通过【龙胆】使用或打出【杀】或【闪】时，可从对方获得一张手牌，或对其造成1点伤害。"
   },
   "lihun": {
     "name": "离魂",
@@ -1455,7 +1471,7 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "qizhou": {
     "name": "绮舟",
-    "desc": "锁定技，你装备区每有一种花色的牌，你摸牌阶段额外摸一张（至多+1）。"
+    "desc": "锁定技，装备区有1/2/3/4种花色时，依次拥有马术效果、界英姿效果、可为【杀】多指定一名距离1的目标、以及限定技【奋威】。"
   },
   "shanxi": {
     "name": "闪袭",
@@ -1475,7 +1491,7 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "danlao": {
     "name": "啖酪",
-    "desc": "当你成为群体锦囊目标时，你可以摸一张牌并令此锦囊对你无效。"
+    "desc": "当你成为多目标【杀】或普通锦囊的目标时，你可以摸一张牌并令此牌对你无效。"
   },
   "jilei": {
     "name": "鸡肋",
@@ -1599,7 +1615,11 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "juyi": {
     "name": "举义",
-    "desc": "觉醒技，准备阶段若你已受伤且体力上限大于存活人数，你摸两张牌。"
+    "desc": "觉醒技，准备阶段若体力上限大于存活人数，你摸等同体力上限的牌并获得【崩坏】和【威重】。"
+  },
+  "weizhong": {
+    "name": "威重",
+    "desc": "锁定技，当你增减体力上限后，若你的手牌数为全场最少，摸两张牌，否则摸一张。"
   },
   "taoluan": {
     "name": "滔乱",
@@ -1615,7 +1635,7 @@ export const SKILL_INFO: Record<string, { name: string; desc: string }> = {
   },
   "chouhai": {
     "name": "仇海",
-    "desc": "锁定技，当你没有手牌时，你受到的【杀】伤害+1。"
+    "desc": "锁定技，当你没有手牌时，你受到的伤害+1。"
   },
   "guiming": {
     "name": "归命",
@@ -2361,5 +2381,7 @@ export const MARK_ZH: Record<string, string> = {
   "shen": "神",
   "meiying": "梅影",
   "kui": "傀",
-  "lue": "略"
+  "lue": "略",
+  "tian": "田",
+  "buqu": "创"
 };

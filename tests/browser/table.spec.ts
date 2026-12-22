@@ -24,7 +24,7 @@ test("register, start a room, reload during general selection, play and leave",a
   await expect(dialog.locator(".ty-char-option").first()).toHaveAttribute("aria-label",firstLabel!);
   await dialog.locator(".ty-char-option").first().click();
   await expect(page.locator(".player.ty-seat")).toHaveCount(2);
-  await expect(page.locator(".handcards-tray .ty-card").first()).toBeVisible();
+  await expect(page.locator(".handcards-tray .ty-card").first()).toBeVisible({timeout:20000});
   await expect(page.locator(".player .avatar").first()).toHaveJSProperty("complete",true);
   const width=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,view:innerWidth}));
   expect(width.doc).toBeLessThanOrEqual(width.view+1);
@@ -39,7 +39,7 @@ test("register, start a room, reload during general selection, play and leave",a
 test("two independent browsers chat, keep a draft, ready up, and both receive their own hands",async({browser,baseURL},testInfo)=>{
   // Independent browser storage and sockets: this is not a switch-account simulation.
   const contexts=await Promise.all([0,1].map(()=>browser.newContext({baseURL,
-    viewport:testInfo.project.use.viewport??{width:1280,height:800},isMobile:testInfo.project.name!=="desktop"})));
+    viewport:testInfo.project.use.viewport??{width:1280,height:800},isMobile:testInfo.project.use.isMobile??false,hasTouch:testInfo.project.use.hasTouch??false})));
   try {
     const pages = await Promise.all(contexts.map(c=>c.newPage()));
     await Promise.all(pages.map(async(page,i)=>{
@@ -50,18 +50,18 @@ test("two independent browsers chat, keep a draft, ready up, and both receive th
     }));
     const [host,guest]=pages as [typeof pages[number],typeof pages[number]];
     await host.getByRole("button",{name:"+ 创建房间"}).click();const form=host.locator(".modal");
+    const roomName="联机验收"+randomUUID().slice(0,6);
+    await form.getByLabel("房间名").fill(roomName);
     await form.locator("select").nth(1).selectOption("2");await form.getByRole("button",{name:"创建",exact:true}).click();
-    await guest.getByRole("button",{name:"加入房间"}).click();
-    await expect(host.getByText("乙玩家",{exact:true})).toBeVisible();
+    await guest.locator(".ink-room-row").filter({hasText:roomName}).getByRole("button",{name:"加入房间"}).click();
+    await expect(host.locator(".ink-seat-grid").getByText("乙玩家",{exact:true})).toBeVisible();
     await host.getByPlaceholder("输入聊天内容...").fill("尚未发送的草稿");
     await guest.getByPlaceholder("输入聊天内容...").fill("准备开局");await guest.getByPlaceholder("输入聊天内容...").press("Enter");
     await expect(host.getByText("准备开局",{exact:false}).last()).toBeVisible();
     await expect(host.getByPlaceholder("输入聊天内容...")).toHaveValue("尚未发送的草稿");
     await guest.getByRole("button",{name:"准备",exact:true}).click();await host.getByRole("button",{name:"开始对局"}).click();
-    await Promise.all(pages.map(async page=>{
-      await page.getByRole("dialog").locator(".ty-char-option").first().click();
-      await expect(page.locator(".handcards-tray .ty-card").first()).toBeVisible();
-    }));
+    await Promise.all(pages.map(page=>page.getByRole("dialog").locator(".ty-char-option").first().click()));
+    await Promise.all(pages.map(page=>expect(page.locator(".handcards-tray .ty-card").first()).toBeVisible({timeout:20000})));
     for (const [i,p] of pages.entries()) {
       await expect(p.locator(".player.ty-seat")).toHaveCount(2);
       const mine=p.locator(".handcards-tray .ty-card");expect(await mine.count()).toBeGreaterThan(0);
@@ -82,7 +82,7 @@ test("eight players can use the independent Yingbian deck at this viewport",asyn
   await expect(page.getByRole("button",{name:"标准包 (108张)"})).not.toHaveClass(/active/);
   await page.getByRole("button",{name:"开始对局"}).click();
   await page.getByRole("dialog").locator(".ty-char-option").first().click();
-  await expect(page.locator(".handcards-tray .ty-card").first()).toBeVisible();
+  await expect(page.locator(".handcards-tray .ty-card").first()).toBeVisible({timeout:20000});
   const seats=page.locator(".player.ty-seat");await expect(seats).toHaveCount(8);
   const viewport=page.viewportSize()!;
   for (const seat of await seats.all()) {

@@ -31,18 +31,33 @@ export const SP_CHARACTERS: CharacterDefinition[] = [
   { id: "yangxiu", zhName: "杨修", sex: "male", group: "wei", hp: 3, skills: ["danlao", "jilei"] },
 ];
 
+function distinctEquipmentSuits(player: import("../../runtime/entities.js").PlayerEntity, match: import("../../skill/types.js").MatchEngineApi) {
+  return new Set(player.getCards("e").map(c=>match.getCardSuit(c,player))).size;
+}
+
 export const SP_SKILLS: SkillDefinition[] = [
   {
     id: "chongzhen",
     name: "冲阵",
-    description: "当你发动【龙胆】后，你可以获得对方的一张手牌。",
-    trigger: { player: "useCard" },
-    filter: (_match, event, player) =>
-      event.skill === "longdan" && Boolean(event.target && event.target !== player && event.target.getCards("h").length > 0),
+    description: "当你通过【龙胆】使用或打出【杀】或【闪】时，可从对方获得一张手牌，或对其造成1点伤害。",
+    trigger: { player: ["useCard","respond"] },
+    direct: true,
+    filter: (_match, event, player) => {
+      const other = event.name === "respond" ? event.source : event.target;
+      return /^longdan(_|$)|fanghun/.test(event.skill ?? "") && !!other?.alive && other !== player;
+    },
     content: async (match, event, player) => {
-      const t = event.target!;
-      const c = t.getCards("h")[0];
-      if (c) await match.gain(player, [c], t);
+      const other = event.name === "respond" ? event.source : event.target;
+      if (!other) return;
+      const canTake = other.getCards("h").length;
+      const choices = [...(canTake ? ["获得其一张手牌"] : []), "对其造成1点伤害"];
+      const ctrl = await match.askChooseControl(player,choices,`【冲阵】对 ${other.nickname} 选择一项`,false);
+      if (!ctrl) return;
+      match.emitSkillTrigger(player,"chongzhen",[other]);
+      if (ctrl === "获得其一张手牌") {
+        const picked = await match.askChooseCard(player,other.getCards("h"),[1,1],"【冲阵】获得一张手牌",true);
+        if (picked.length) await match.gain(player,picked,other);
+      } else await match.damage(other,1,player);
     },
   },
   {
@@ -384,14 +399,15 @@ export const SP_SKILLS: SkillDefinition[] = [
     name: "骄矜",
     description: "当你受到男性角色造成的伤害时，你可以弃置一张装备牌令此伤害-1。",
     trigger: { target: "damageBefore" },
-    filter: (_match, event, player) =>
-      Boolean(event.source && event.source.sex === "male" && player.getCards("he").some((c) => c.type === "equip")),
+    direct: true,
+    filter: (_match, event, player) => event.source?.sex === "male" && player.getCards("he").some(c => c.type === "equip"),
     content: async (match, event, player) => {
-      const eq = player.getCards("he").find((c) => c.type === "equip");
-      if (eq) {
-        await match.discard(player, [eq]);
-        event.num = Math.max(0, Number(event.num ?? 1) - 1);
-      }
+      const [card] = await match.askChooseCard(player, player.getCards("he").filter(c => c.type === "equip"),
+        [1,1],"【骄矜】弃置一张装备牌令伤害减一？",false);
+      if (!card) return;
+      match.emitSkillTrigger(player,"jiaojin");
+      await match.discard(player,[card]);
+      event.num = Math.max(0, Number(event.num ?? 1) - 1);
     },
   },
   {
@@ -508,12 +524,32 @@ export const SP_SKILLS: SkillDefinition[] = [
   {
     id: "qizhou",
     name: "绮舟",
-    description: "锁定技，你装备区每有一种花色的牌，你摸牌阶段额外摸一张（至多+1）。",
+    description: "锁定技，装备区有1/2/3/4种花色时，依次拥有马术效果、界英姿效果、可为【杀】多指定一名距离1的目标、以及限定技【奋威】。",
     forced: true,
-    trigger: { player: "phaseDrawBegin" },
-    filter: (_match, _event, player) => player.getCards("e").length >= 2,
-    content: (_match, event) => {
-      event.num = Number(event.num ?? 2) + 1;
+    trigger: { player: "phaseDrawBegin", global: "useCardTargets" },
+    direct: true,
+    filter: (match, event, player) => event.name === "phaseDraw"
+      ? distinctEquipmentSuits(player,match) >= 2
+      : event.card instanceof CardEntity && event.card.type === "trick" && (event.targets?.length ?? 0)>1 &&
+        distinctEquipmentSuits(player,match)>=4 && !player.usedLimitedSkills.has("qizhou_fenwei"),
+    content: async (match, event, player) => {
+      if (event.name === "phaseDraw") {
+        event.num = Number(event.num ?? 2) + 1;
+        match.emitSkillTrigger(player,"qizhou");
+        return;
+      }
+      const targets = event.targets ?? [];
+      const removed = await match.askChooseTarget(player,targets,[1,targets.length],"【奋威】可令这张锦囊对选中的角色无效",false);
+      if (!removed.length) return;
+      player.usedLimitedSkills.add("qizhou_fenwei");
+      match.emitSkillTrigger(player,"qizhou",removed);
+      const excluded = event.excludedTargets as Set<import("../../runtime/entities.js").PlayerEntity>;
+      for (const target of removed) excluded.add(target);
+    },
+    mod: {
+      globalFrom: (from,_to,current,match) => current - Number(distinctEquipmentSuits(from,match)>0),
+      maxHandcard: (p,current,match) => distinctEquipmentSuits(p,match)>=2 ? Math.max(current,p.maxHp) : current,
+      extraShaTarget: (p,t,match) => distinctEquipmentSuits(p,match)>=3 && match.getDistance(p,t)===1,
     },
   },
   {
@@ -573,12 +609,8 @@ export const SP_SKILLS: SkillDefinition[] = [
   {
     id: "danlao",
     name: "啖酪",
-    description: "当你成为群体锦囊目标时，你可以摸一张牌并令此锦囊对你无效。",
-    trigger: { target: "damageBefore" },
-    filter: (_match, event) => {
-      const c = event.card as CardEntity | undefined;
-      return Boolean(c && (c.name === "nanman" || c.name === "wanjian"));
-    },
+    description: "当你成为多目标【杀】或普通锦囊的目标时，你可以摸一张牌并令此牌对你无效。",
+    trigger: { target: "useCardToTargeted" },
     content: async (match, event, player) => {
       event.cancel();
       await match.draw(player, 1);

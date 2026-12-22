@@ -13,6 +13,11 @@ export const SHAN_CHARACTERS: CharacterDefinition[] = [
   { id: "caiwenji", zhName: "蔡文姬", sex: "female", group: "qun", hp: 3, skills: ["beige", "duanchang"] },
 ];
 
+function jixiCard(material: CardEntity | undefined): CardEntity {
+  return new CardEntity({cardId: `jixi_${material?.cardId ?? "preview"}`, name:"shunshou", type:"trick",
+    suit:material?.suit ?? "none", number:material?.number ?? 0});
+}
+
 export const SHAN_SKILLS: SkillDefinition[] = [
   {
     id: "qiaobian",
@@ -32,32 +37,44 @@ export const SHAN_SKILLS: SkillDefinition[] = [
   {
     id: "tuntian",
     name: "屯田",
-    description: "当你于回合外失去手牌后，你可以进行判定：若不为红桃，你的【田】标记+1（计算距离-1）。",
-    trigger: { player: "loseHandAfter" },
+    description: "回合外失去手牌或装备后，可以判定：若不为红桃，将判定牌置为一张「田」；你与其他角色的距离减去田数。",
+    trigger: { player: ["loseHandAfter", "loseEquipAfter"] },
     filter: (match, _event, player) => match.currentPlayer !== player && player.alive,
     content: async (match, _event, player) => {
-      const res = await match.judge(player, "tuntian", (c) => c.suit !== "heart");
-      if (res.success) {
-        player.marks.tian = (player.marks.tian ?? 0) + 1;
-      }
+      const res = await match.judge(player, "tuntian", c => c.suit !== "heart");
+      if (res.success && res.card) await match.addExpansion(player, "tian", [res.card]);
     },
-    mod: {
-      globalFrom: (from, _to, current) => current - (from.marks.tian ?? 0),
-    },
+    mod: { globalFrom: (from, _to, current) => current - from.getExpansionCards("tian").length },
   },
   {
     id: "zaoxian",
     name: "凿险",
-    description: "觉醒技，准备阶段若【田】数达到3，你减1点体力上限并摸两张牌。",
+    description: "觉醒技，准备阶段，若有至少三张「田」，你失去1点体力上限并获得【急袭】。",
     forced: true,
     trigger: { player: "phaseZhunbeiBegin" },
-    filter: (_match, _event, player) => !player.marks.zaoxian_awake && (player.marks.tian ?? 0) >= 3,
-    content: async (match, _event, player) => {
-      player.marks.zaoxian_awake = 1;
+    filter: (_match, _event, player) => !player.awakenedSkills.has("zaoxian") && player.getExpansionCards("tian").length >= 3,
+    content: (match, _event, player) => {
+      player.awakenedSkills.add("zaoxian");
       player.maxHp = Math.max(1, player.maxHp - 1);
       player.hp = Math.min(player.hp, player.maxHp);
-      await match.draw(player, 2);
-      match.log(`${player.nickname} 觉醒【凿险】！`);
+      if (!player.skills.includes("jixi")) player.skills.push("jixi");
+      match.log(`${player.nickname} 觉醒【凿险】，获得【急袭】`);
+    },
+  },
+  {
+    id: "jixi",
+    name: "急袭",
+    description: "出牌阶段，你可以将一张「田」当【顺手牵羊】使用。",
+    enable: ["phaseUse"],
+    canActivate: (match, player) => !!player.getExpansionCards("tian").length &&
+      match.alivePlayers.some(t => t !== player && t.getCards("hej").length && match.canTarget(jixiCard(undefined), player, t)),
+    activate: async (match, player) => {
+      const [material] = await match.askChooseCard(player, player.getExpansionCards("tian"), [1, 1], "【急袭】选择一张田", false);
+      if (!material) return;
+      const card = jixiCard(material);
+      const eligible = match.alivePlayers.filter(t => t !== player && t.getCards("hej").length && match.canTarget(card, player, t));
+      const [target] = await match.askChooseTarget(player, eligible, [1, 1], "【急袭】为【顺手牵羊】选择目标", false);
+      if (target) await match.useCard(player, card, [target], {rawCards:[material], skill:"jixi"});
     },
   },
   {
@@ -74,11 +91,8 @@ export const SHAN_SKILLS: SkillDefinition[] = [
       if (targets.length !== 1) return;
       match.incrementSkillUsage(player, "tiaoxin");
       const t = targets[0]!;
-      const resp = await match.askChooseToRespond(t, "sha", `【挑衅】对 ${player.nickname} 打出一张【杀】，否则被弃置一张牌`);
-      if (resp.responded) {
-        const vSha = new CardEntity({ cardId: `v_tx_${Date.now()}`, name: "sha", suit: "none", number: 0, type: "basic" });
-        await match.useCard(t, vSha, [player], { rawCards: [], ignoreUsableLimit: true });
-      } else if (t.getCards("he").length > 0) {
+      const attacked = await match.askUseSha(t, [player], `【挑衅】对 ${player.nickname} 使用一张【杀】，否则被弃置一张牌`);
+      if (!attacked && t.getCards("he").length > 0) {
         const drop = await match.askChooseCard(player, t.getCards("he"), [1, 1], `【挑衅】弃置 ${t.nickname} 的一张牌`, true);
         if (drop.length > 0) await match.discard(t, drop);
       }
@@ -208,9 +222,9 @@ export const SHAN_SKILLS: SkillDefinition[] = [
       await match.discard(player, chosen);
       const t = event.target!;
       const res = await match.judge(t, "beige", () => true);
-      if (res.card.suit === "heart") {
+      if (res.suit === "heart") {
         await match.recover(t, 1, player);
-      } else if (res.card.suit === "diamond") {
+      } else if (res.suit === "diamond") {
         await match.draw(t, 2);
       }
     },

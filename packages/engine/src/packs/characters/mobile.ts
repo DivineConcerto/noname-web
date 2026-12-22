@@ -457,24 +457,35 @@ export const MOBILE_SKILLS: SkillDefinition[] = [
     name: "功獒",
     description: "锁定技，当其他角色死亡后，你加1点体力上限并回复1点体力。",
     forced: true,
-    trigger: { global: "dieBefore" },
+    trigger: { global: "dieCleanup" },
     filter: (_match, event, player) => event.target !== player && player.alive,
     content: async (match, _event, player) => {
-      player.maxHp += 1;
+      await match.changeMaxHp(player,1);
       await match.recover(player, 1, player);
     },
   },
   {
     id: "juyi",
     name: "举义",
-    description: "觉醒技，准备阶段若你已受伤且体力上限大于存活人数，你摸两张牌。",
+    description: "觉醒技，准备阶段若体力上限大于存活人数，你摸等同体力上限的牌并获得【崩坏】和【威重】。",
     forced: true,
     trigger: { player: "phaseZhunbeiBegin" },
-    filter: (match, _event, player) =>
-      !player.awakenedSkills.has("juyi") && player.hp < player.maxHp && player.maxHp > match.alivePlayers.length,
+    filter: (match, _event, player) => !player.awakenedSkills.has("juyi") && player.maxHp > match.alivePlayers.length,
     content: async (match, _event, player) => {
       player.awakenedSkills.add("juyi");
-      await match.draw(player, 2);
+      await match.draw(player, player.maxHp);
+      for (const skill of ["benghuai","weizhong"]) if (!player.skills.includes(skill)) player.skills.push(skill);
+    },
+  },
+  {
+    id: "weizhong",
+    name: "威重",
+    description: "锁定技，当你增减体力上限后，若你的手牌数为全场最少，摸两张牌，否则摸一张。",
+    forced: true,
+    trigger: { player: "maxHpAfter" },
+    content: async (match, _event, player) => {
+      const hand = player.getCards("h").length;
+      await match.draw(player, match.alivePlayers.every(p=>p.getCards("h").length>=hand) ? 2 : 1);
     },
   },
 
@@ -532,13 +543,10 @@ export const MOBILE_SKILLS: SkillDefinition[] = [
   {
     id: "chouhai",
     name: "仇海",
-    description: "锁定技，当你没有手牌时，你受到的【杀】伤害+1。",
+    description: "锁定技，当你没有手牌时，你受到的伤害+1。",
     forced: true,
     trigger: { target: "damageBefore" },
-    filter: (_match, event, player) => {
-      const c = event.card as CardEntity | undefined;
-      return Boolean(c?.name === "sha" && player.getCards("h").length === 0);
-    },
+    filter: (_match, _event, player) => player.getCards("h").length === 0,
     content: (_match, event) => {
       event.num = Number(event.num ?? 1) + 1;
     },

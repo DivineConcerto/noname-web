@@ -56,13 +56,15 @@ export const YIJIANG_SKILLS: SkillDefinition[] = [
   {
     id: "jiushi",
     name: "酒诗",
-    description: "当你受到伤害后若武将牌背面朝上，你可翻回正面并摸一张牌；出牌阶段可翻面视为使用【酒】。",
+    description: "正面朝上时，可以翻面视为使用【酒】；背面朝上时受到伤害后，可以翻回正面。",
+    enable: ["phaseUse", "chooseToUse"],
+    viewAs: {name:"jiu"},
+    selectCard: [0,0],
+    canViewAs: (_match, player) => !player.turnedOver,
+    payViewAs: (match, player) => match.turnOver(player),
     trigger: { target: "damageAfter" },
-    filter: (_match, _event, player) => player.turnedOver,
-    content: async (match, _event, player) => {
-      await match.turnOver(player);
-      await match.draw(player, 1);
-    },
+    filter: (_match, event, player) => player.turnedOver && event.wasTurnedOver === true,
+    content: (match, _event, player) => match.turnOver(player),
   },
 
   // 张春华
@@ -317,12 +319,10 @@ export const YIJIANG_SKILLS: SkillDefinition[] = [
   {
     id: "faen",
     name: "法恩",
-    description: "当有角色翻面或横置时，你可以令其摸一张牌。",
-    trigger: { player: "phaseDrawBegin" },
-    filter: (_match, _event, player) => player.linked,
-    content: (_match, event) => {
-      event.num = Number(event.num ?? 2) + 1;
-    },
+    description: "当有角色翻回正面或横置时，你可以令其摸一张牌。",
+    trigger: { global: ["turnOverAfter","linkAfter"] },
+    filter: (_match, event) => !!event.player?.alive && (event.name === "link" ? event.player.linked : !event.player.turnedOver),
+    content: async (match, event) => { if (event.player) await match.draw(event.player,1); },
   },
 
   // 法正

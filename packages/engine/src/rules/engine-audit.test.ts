@@ -18,14 +18,16 @@ const EMITTED_TRIGGER_NAMES = new Set([
   "phaseUseBefore", "phaseUseBegin", "phaseUseEnd", "phaseUseAfter",
   "phaseDiscardBefore", "phaseDiscardBegin", "phaseDiscardEnd", "phaseDiscardAfter",
   "phaseJieshuBefore", "phaseJieshuBegin", "phaseJieshuEnd", "phaseJieshuAfter",
-  "useCard", "shaTarget", "shaBegin", "shaBefore", "shaMiss",
+  "useCard", "respond", "useCardTargets", "useCardToTargeted", "shaTarget", "shaBegin", "shaBefore", "shaMiss",
   "damageBefore", "damageAfter", "loseHpAfter", "recoverBefore",
-  "dyingBefore", "dieBefore", "judgeRetrial", "judgeAfter",
+  "dyingBefore", "dyingSelfBefore", "dieBefore", "dieCleanup", "maxHpAfter", "turnOverAfter", "linkAfter", "judgeRetrial", "judgeAfter",
   "useShan", "loseHandAfter", "loseEquipAfter",
 ]);
 
 const SUPPORTED_MOD_KEYS = new Set([
   "attackRange",
+  "cardSuit",
+  "extraShaTarget",
   "cardUsable",
   "globalFrom",
   "globalTo",

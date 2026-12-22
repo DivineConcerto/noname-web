@@ -1,5 +1,6 @@
 import "./styles.css";
 import "./styles/ten-year-ui.css";
+import "./styles/ink-lobby.css";
 import type {
   ChoiceRequest,
   ClientGameState,
@@ -15,6 +16,7 @@ import { GameWsClient } from "./ws-client.js";
 import { renderAuthView } from "./views/auth-view.js";
 import { renderLobbyView } from "./views/lobby-view.js";
 import { renderRoomView } from "./views/room-view.js";
+import {button, node, seal} from "./views/ink-ui.js";
 import { renderBattlefieldView } from "./views/battlefield-view.js";
 
 interface AppState {
@@ -74,7 +76,9 @@ ws.onMessage((msg) => {
         submittedId = null;
         ws.send({ type: "game:reconnect" });
       }
-      showToast(msg.payload.message);
+      const notice=appRoot.querySelector<HTMLElement>(".ink-dialog[open] .ink-dialog-notice");
+      if(notice){notice.hidden=false;notice.textContent=msg.payload.message;}
+      else showToast(msg.payload.message);
       break;
     case "lobby:list":
       state.rooms = msg.payload.rooms;
@@ -96,7 +100,7 @@ ws.onMessage((msg) => {
       }
       break;
     case "game:state":
-      if (state.currentRoom && msg.payload.roomId !== state.currentRoom.id) break;
+      if (state.currentRoom?.id !== msg.payload.roomId) break;
       if (state.gameState?.gameId === msg.payload.gameId && msg.payload.seq < state.gameState.seq) break;
       audio.prepare();
       state.gameState = msg.payload;
@@ -151,20 +155,30 @@ function logout(): void {
   render();
 }
 
+let shell: {
+  main: HTMLElement;
+  status: HTMLElement;
+  profile: HTMLElement;
+  place: HTMLElement;
+} | null = null;
+function sendRoomAction(message: Parameters<GameWsClient["send"]>[0]): boolean {
+  const sent=ws.send(message);
+  if(!sent)showToast("连接中断，恢复连接后再试。");
+  return sent;
+}
 function paint(): void {
   const inBattle = Boolean(state.token && state.user && state.gameState);
   document.documentElement.classList.toggle("in-battlefield", inBattle);
   document.body.classList.toggle("in-battlefield", inBattle);
-  const previousContent = inBattle && currentArenaEl?.isConnected ? currentArenaEl.closest("main") : null;
   const chat = appRoot.querySelector<HTMLInputElement>(".chat-form input");
   const chatValue = chat?.value; const chatFocus = chat && chat === document.activeElement;
   const prevRoom = chat?.dataset.room;
   const cursor = chatFocus ? chat.selectionStart : null;
   document.body.classList.toggle("game-offline", !state.wsConnected);
-  if (!previousContent) { appRoot.replaceChildren(); currentArenaEl = null; }
 
   if (!state.user || !state.token) {
-    renderAuthView(appRoot, (auth) => {
+    shell=null;currentArenaEl=null;
+    if(!appRoot.querySelector(".ink-auth"))renderAuthView(appRoot, auth => {
       state.token = auth.token;
       state.user = auth.user;
       setStoredToken(auth.token);
@@ -173,38 +187,34 @@ function paint(): void {
     });
     return;
   }
-
-  const topbar = document.createElement("header");
-  topbar.className = "topbar";
-
-  const brand = document.createElement("div");
-  brand.className = "brand";
-  brand.textContent = "无名杀 · 在线三国杀";
-
-  const userBar = document.createElement("div");
-  userBar.className = "user-bar";
-  const statusDot = document.createElement("span");
-  statusDot.textContent = state.wsConnected ? "● 已连接" : "○ 连接中...";
-  statusDot.style.color = state.wsConnected ? "#8ee08e" : "#f3c46c";
-  const nameSpan = document.createElement("span");
-  nameSpan.textContent = `${state.user.nickname} (@${state.user.username})`;
-  const logoutBtn = document.createElement("button");
-  logoutBtn.type = "button";
-  logoutBtn.style.padding = "4px 10px";
-  logoutBtn.style.fontSize = "12px";
-  logoutBtn.textContent = "退出登录";
-  logoutBtn.onclick = () => logout();
-  userBar.append(statusDot, nameSpan, logoutBtn);
-
-  topbar.append(brand, userBar);
-  if (!previousContent) appRoot.appendChild(topbar);
-
-  const content = previousContent ?? document.createElement("main");
-  content.style.flex = "1";
-  content.style.display = "flex";
-  content.style.flexDirection = "column";
-  if (!previousContent) appRoot.appendChild(content);
-
+  if (!shell?.main.isConnected) {
+    const topbar=node("header","topbar ink-topbar");
+    const brand=node("div","ink-top-brand");
+    const emblem=seal("策","ink-top-seal",0);
+    const words=node("div","ink-brand-name");
+    words.append(node("strong","","无名杀"),node("small","","江湖牌局"));
+    brand.append(emblem,words);
+    const place=node("span","ink-top-place");
+    const userBar=node("div","ink-top-user");
+    const status=node("span","ink-top-status");
+    status.setAttribute("role","status");
+    const profile=node("span","ink-top-profile");
+    const logoutBtn = button("退出登录","ink-btn-icon ink-top-logout","door");
+    logoutBtn.onclick=()=>logout();
+    userBar.append(status,profile,logoutBtn);
+    topbar.append(brand,place,userBar);
+    const main=node("main","ink-main");
+    shell={main,status,profile,place};
+    appRoot.replaceChildren(topbar,main);
+  }
+  const {main:content,status,profile,place}=shell;
+  status.textContent=state.wsConnected?"● 已连接":"○ 连接中...";
+  status.classList.toggle("online",state.wsConnected);
+  place.textContent=inBattle?"对局":state.currentRoom?"房间准备":"大厅";
+  if(profile.dataset.user!==state.user.id){
+    profile.dataset.user=state.user.id;
+    profile.replaceChildren(seal(state.user.nickname),node("span","",state.user.nickname));
+  }
   if (state.gameState && (state.currentRoom?.status === "playing" || state.currentRoom?.status === "finished")) {
     currentArenaEl = renderBattlefieldView(
       content,
@@ -223,14 +233,14 @@ function paint(): void {
       }
     );
   } else if (state.currentRoom) {
-    renderRoomView(content, state.currentRoom, state.user, {
-      onLeave: () => ws.send({ type: "room:leave" }),
-      onToggleReady: (ready) => ws.send({ type: "room:ready", payload: { ready } }),
-      onAddAI: (seatIndex) => ws.send({ type: "room:add_ai", payload: { seatIndex } }),
-      onRemoveAI: (seatIndex) => ws.send({ type: "room:remove_ai", payload: { seatIndex } }),
-      onStart: () => ws.send({ type: "room:start" }),
-      onSendChat: (text) => ws.send({ type: "room:chat", payload: { text } }),
-      onUpdateConfig: (patch) => ws.send({ type: "room:config", payload: patch }),
+    renderRoomView(content, state.currentRoom, state.user, state.wsConnected, {
+      onLeave: () => sendRoomAction({ type: "room:leave" }),
+      onToggleReady: (ready) => sendRoomAction({ type: "room:ready", payload: { ready } }),
+      onAddAI: (seatIndex) => sendRoomAction({ type: "room:add_ai", payload: { seatIndex } }),
+      onRemoveAI: (seatIndex) => sendRoomAction({ type: "room:remove_ai", payload: { seatIndex } }),
+      onStart: () => sendRoomAction({ type: "room:start" }),
+      onSendChat: (text) => sendRoomAction({ type: "room:chat", payload: { text } }),
+      onUpdateConfig: (patch) => sendRoomAction({ type: "room:config", payload: patch }),
     });
     const next = content.querySelector<HTMLInputElement>(".chat-form input");
     if (next) {
@@ -239,10 +249,10 @@ function paint(): void {
       if (chatFocus && prevRoom === state.currentRoom.id) { next.focus(); if (cursor !== null) next.setSelectionRange(cursor, cursor); }
     }
   } else {
-    renderLobbyView(content, state.rooms, {
-      onRefresh: () => ws.send({ type: "lobby:list" }),
-      onCreateRoom: (config) => ws.send({ type: "room:create", payload: config }),
-      onJoinRoom: (roomId, password) => ws.send({ type: "room:join", payload: { roomId, password } }),
+    renderLobbyView(content, state.rooms, state.user, state.wsConnected, {
+      onRefresh: () => sendRoomAction({ type: "lobby:list" }),
+      onCreateRoom: (config) => sendRoomAction({ type: "room:create", payload: config }),
+      onJoinRoom: (roomId, password) => sendRoomAction({ type: "room:join", payload: { roomId, password } }),
     });
   }
 }

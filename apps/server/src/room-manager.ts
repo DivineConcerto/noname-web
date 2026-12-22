@@ -190,12 +190,12 @@ export class RoomManager {
     return this.rooms.get(roomId);
   }
 
-  getRoomHumanUserIds(roomId: string): string[] {
+  getRoomHumanUserIds(roomId: string, connectedOnly = false): string[] {
     const room = this.rooms.get(roomId);
     if (!room) return [];
     const ids: string[] = [];
     for (const seat of room.seats) {
-      if (seat.kind === "human") {
+      if (seat.kind === "human" && (!connectedOnly || seat.connected)) {
         ids.push(seat.userId);
       }
     }
@@ -602,7 +602,7 @@ export class RoomManager {
       }
     }
 
-    const projectAll = () => projectClientGameStates(ctx, this.getRoomHumanUserIds(room.id));
+    const projectAll = () => projectClientGameStates(ctx, this.getRoomHumanUserIds(room.id, true));
     let scheduled: ReturnType<typeof setImmediate> | null = null;
     flush = () => {
       if (!scheduled) return;

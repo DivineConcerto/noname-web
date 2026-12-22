@@ -31,7 +31,7 @@ HOST=127.0.0.1 PORT=3100 corepack pnpm start
 
 - `packages/protocol`：前后端共享协议与数据校验；`packages/engine`：无界面规则、牌区、AI 和按玩家投影。
 - `apps/server`：Fastify / WebSocket / SQLite。构建后统一托管网页、API、WebSocket 与游戏资源。
-- `apps/web`：Vite / TypeScript，使用十周年 UI 与手杀 UI 的资源。
+- `apps/web`：Vite / TypeScript；登录、大厅、准备使用原创水墨封面和印章版式，牌桌仍按配置读取十周年 UI 与手杀 UI 的资源。
 - 开发时分别运行 `corepack pnpm dev:server` 与 `corepack pnpm dev:web`（5173 代理至 3100）。
 - `HOST` / `PORT` 控制监听地址；`DB_PATH` 控制 SQLite 账号库位置；所有人离线的房间保留 15 分钟。对局在内存中，重启服务器不会恢复上一局。
 - 生产使用 `NODE_ENV=production`，通过机密配置注入独立生成的 `JWT_SECRET`（至少 32 字节），不要提交秘密或复制示例口令。对外部署应使用 HTTPS / WSS，先完成素材许可、备份、容量、可观测性与目标设备验收。这里没有执行公网发布。
@@ -45,6 +45,8 @@ corepack pnpm test
 corepack pnpm exec playwright install chromium --only-shell
 corepack pnpm test:e2e
 corepack pnpm audit:parity
+node scripts/audit-skills.mjs --out=docs/skill-runtime-audit.json
+node scripts/bench-online.mjs 24 2 6
 corepack pnpm catalog:check
 corepack pnpm bench:projection
 node scripts/soak.mjs 100 classic 1
@@ -52,6 +54,6 @@ node scripts/soak.mjs 100 full 1
 node scripts/soak.mjs 100 curated 1
 ```
 
-已有本机 Chromium 时，可用 `CHROMIUM_PATH=/absolute/path/to/chromium corepack pnpm test:e2e`；浏览器测试自启单端口服务，使用内存数据库。引擎模拟支持按种子复现，不会创建真实账号。牌堆/武将审核读取本地上游源码，浏览器测试与资源清单测试也需要两个参考目录。
+测试多种浏览器可用 `corepack pnpm exec playwright install chromium firefox webkit`，再运行 `E2E_BROWSERS=chromium,firefox,webkit corepack pnpm test:e2e`。已有本机 Chromium 时，可用 `CHROMIUM_PATH=/absolute/path/to/chromium corepack pnpm test:e2e`；浏览器测试自启单端口服务，使用内存数据库。引擎模拟支持按种子复现，不会创建真实账号。牌堆/武将审核读取本地上游源码，浏览器测试与资源清单测试也需要两个参考目录。
 
-[本次改动、验收与剩余差距](docs/DELIVERY.zh-CN.md) · [逐武将对照与牌堆数据](docs/parity-audit.json)
+[本轮改动、验收与剩余差距](docs/STAGE2.zh-CN.md) · [逐技能执行记录](docs/skill-runtime-audit.json) · [逐武将静态对照与牌堆数据](docs/parity-audit.json) · [上一轮记录](docs/DELIVERY.zh-CN.md)

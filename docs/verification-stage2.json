@@ -1,0 +1,929 @@
+{
+  "unitIntegration": {
+    "passed": 113,
+    "build": true,
+    "typecheck": true
+  },
+  "skills": {
+    "methodology": "本地代码：受控技能情境 + 真实 AI 对局。已触发/调用不等于规则语义逐项与上游相同。状态及实体牌守恒每局检查。已命名 Vitest 用例独立运行。",
+    "generalCount": 272,
+    "registered": 508,
+    "fixturesRun": 2148,
+    "registryAndRuleFixtures": 508,
+    "observedInFixture": 482,
+    "observedInMatches": 380,
+    "observedOrHasNamedRegression": 508,
+    "noBehaviorEvidence": [],
+    "elapsedSec": 32.62
+  },
+  "skillMatches": {
+    "matches": 190,
+    "legalDrafts": 144,
+    "forcedDraftMatches": 46,
+    "generalsWithCompletedMatch": 272,
+    "outcomes": {
+      "zhu": 104,
+      "fan": 76,
+      "nei": 10
+    }
+  },
+  "additionalSoak": [
+    {
+      "deck": "classic",
+      "startingSeed": 601,
+      "matches": 200,
+      "seats": "2–8",
+      "winnerCounts": {
+        "zhu": 87,
+        "fan": 84,
+        "nei": 28,
+        "draw": 1
+      },
+      "maxRounds": 150,
+      "elapsedSeconds": 37.55
+    },
+    {
+      "deck": "full",
+      "startingSeed": 601,
+      "matches": 200,
+      "seats": "2–8",
+      "winnerCounts": {
+        "zhu": 88,
+        "fan": 80,
+        "nei": 30,
+        "draw": 2
+      },
+      "maxRounds": 150,
+      "elapsedSeconds": 23.76
+    },
+    {
+      "deck": "curated",
+      "startingSeed": 601,
+      "matches": 200,
+      "seats": "2–8",
+      "winnerCounts": {
+        "zhu": 93,
+        "fan": 81,
+        "nei": 26,
+        "draw": 0
+      },
+      "maxRounds": 32,
+      "elapsedSeconds": 16
+    }
+  ],
+  "browser": {
+    "platform": "Linux headless. Desktop 1280x800, portrait 390x844, landscape 844x390. Firefox touch/viewport emulation without isMobile. WebKit uses bundled WPE, not Safari or an iPhone.",
+    "versions": {
+      "chromium": "158.0.8127.0",
+      "firefox": "162.0.1",
+      "webkit": "27.2 (Playwright WPE)"
+    },
+    "expected": 45,
+    "distinctVerified": 45,
+    "byEngine": {
+      "chromium": 15,
+      "firefox": 15,
+      "webkit": 15
+    },
+    "unverified": [],
+    "method": "Success is de-duplicated across primary and focused reruns. Headless WPE reports host GTK validation as unavailable in one primary run; a separate WPE launch with its verified bundled dependencies was used. Browser binaries and screenshots are not distributed.",
+    "rawRuns": [
+      {
+        "run": "final-browser",
+        "attempted": 45,
+        "passed": 28
+      },
+      {
+        "run": "webkit-full",
+        "attempted": 15,
+        "passed": 14
+      },
+      {
+        "run": "browser-focus",
+        "attempted": 8,
+        "passed": 8
+      },
+      {
+        "run": "browser-confirm",
+        "attempted": 2,
+        "passed": 1
+      },
+      {
+        "run": "firefox-repeat",
+        "attempted": 1,
+        "passed": 1
+      }
+    ],
+    "tests": [
+      {
+        "browser": "chromium",
+        "viewport": "desktop",
+        "flow": "tests/browser/pregame › lobby searches, authenticates the locked room, and synchronizes seats and preparation",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          },
+          {
+            "run": "browser-focus",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "desktop",
+        "flow": "tests/browser/pregame › original login scene, validation, password visibility and login persistence",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "desktop",
+        "flow": "tests/browser/table › eight players can use the independent Yingbian deck at this viewport",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          },
+          {
+            "run": "browser-focus",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "desktop",
+        "flow": "tests/browser/table › register, start a room, reload during general selection, play and leave",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "desktop",
+        "flow": "tests/browser/table › two independent browsers chat, keep a draft, ready up, and both receive their own hands",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "landscape",
+        "flow": "tests/browser/pregame › lobby searches, authenticates the locked room, and synchronizes seats and preparation",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "landscape",
+        "flow": "tests/browser/pregame › original login scene, validation, password visibility and login persistence",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "landscape",
+        "flow": "tests/browser/table › eight players can use the independent Yingbian deck at this viewport",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "landscape",
+        "flow": "tests/browser/table › register, start a room, reload during general selection, play and leave",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "landscape",
+        "flow": "tests/browser/table › two independent browsers chat, keep a draft, ready up, and both receive their own hands",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "phone",
+        "flow": "tests/browser/pregame › lobby searches, authenticates the locked room, and synchronizes seats and preparation",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          },
+          {
+            "run": "browser-focus",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "phone",
+        "flow": "tests/browser/pregame › original login scene, validation, password visibility and login persistence",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "phone",
+        "flow": "tests/browser/table › eight players can use the independent Yingbian deck at this viewport",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          },
+          {
+            "run": "browser-focus",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "phone",
+        "flow": "tests/browser/table › register, start a room, reload during general selection, play and leave",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": "phone",
+        "flow": "tests/browser/table › two independent browsers chat, keep a draft, ready up, and both receive their own hands",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "desktop",
+        "flow": "tests/browser/pregame › lobby searches, authenticates the locked room, and synchronizes seats and preparation",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          },
+          {
+            "run": "browser-focus",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "desktop",
+        "flow": "tests/browser/pregame › original login scene, validation, password visibility and login persistence",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "desktop",
+        "flow": "tests/browser/table › eight players can use the independent Yingbian deck at this viewport",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "browser-focus",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "desktop",
+        "flow": "tests/browser/table › register, start a room, reload during general selection, play and leave",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "desktop",
+        "flow": "tests/browser/table › two independent browsers chat, keep a draft, ready up, and both receive their own hands",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "landscape",
+        "flow": "tests/browser/pregame › lobby searches, authenticates the locked room, and synchronizes seats and preparation",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "landscape",
+        "flow": "tests/browser/pregame › original login scene, validation, password visibility and login persistence",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "landscape",
+        "flow": "tests/browser/table › eight players can use the independent Yingbian deck at this viewport",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "landscape",
+        "flow": "tests/browser/table › register, start a room, reload during general selection, play and leave",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "landscape",
+        "flow": "tests/browser/table › two independent browsers chat, keep a draft, ready up, and both receive their own hands",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "browser-confirm",
+            "pass": false
+          },
+          {
+            "run": "firefox-repeat",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "phone",
+        "flow": "tests/browser/pregame › lobby searches, authenticates the locked room, and synchronizes seats and preparation",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "phone",
+        "flow": "tests/browser/pregame › original login scene, validation, password visibility and login persistence",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "phone",
+        "flow": "tests/browser/table › eight players can use the independent Yingbian deck at this viewport",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "phone",
+        "flow": "tests/browser/table › register, start a room, reload during general selection, play and leave",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": "phone",
+        "flow": "tests/browser/table › two independent browsers chat, keep a draft, ready up, and both receive their own hands",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "desktop",
+        "flow": "tests/browser/pregame › lobby searches, authenticates the locked room, and synchronizes seats and preparation",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "desktop",
+        "flow": "tests/browser/pregame › original login scene, validation, password visibility and login persistence",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "desktop",
+        "flow": "tests/browser/table › eight players can use the independent Yingbian deck at this viewport",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "desktop",
+        "flow": "tests/browser/table › register, start a room, reload during general selection, play and leave",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "desktop",
+        "flow": "tests/browser/table › two independent browsers chat, keep a draft, ready up, and both receive their own hands",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": false
+          },
+          {
+            "run": "browser-confirm",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "landscape",
+        "flow": "tests/browser/pregame › lobby searches, authenticates the locked room, and synchronizes seats and preparation",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "landscape",
+        "flow": "tests/browser/pregame › original login scene, validation, password visibility and login persistence",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "landscape",
+        "flow": "tests/browser/table › eight players can use the independent Yingbian deck at this viewport",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "landscape",
+        "flow": "tests/browser/table › register, start a room, reload during general selection, play and leave",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "landscape",
+        "flow": "tests/browser/table › two independent browsers chat, keep a draft, ready up, and both receive their own hands",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "phone",
+        "flow": "tests/browser/pregame › lobby searches, authenticates the locked room, and synchronizes seats and preparation",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          },
+          {
+            "run": "browser-focus",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "phone",
+        "flow": "tests/browser/pregame › original login scene, validation, password visibility and login persistence",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "phone",
+        "flow": "tests/browser/table › eight players can use the independent Yingbian deck at this viewport",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          },
+          {
+            "run": "browser-focus",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "phone",
+        "flow": "tests/browser/table › register, start a room, reload during general selection, play and leave",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": "phone",
+        "flow": "tests/browser/table › two independent browsers chat, keep a draft, ready up, and both receive their own hands",
+        "passed": true,
+        "attempts": [
+          {
+            "run": "final-browser",
+            "pass": false
+          },
+          {
+            "run": "webkit-full",
+            "pass": true
+          }
+        ]
+      }
+    ]
+  },
+  "capacity": {
+    "sameSizeBefore": {
+      "runtime": "v24.24.0",
+      "rooms": 24,
+      "humansPerRoom": 2,
+      "watchers": 6,
+      "sockets": 54,
+      "maxSimultaneous": 24,
+      "finished": 24,
+      "win": {
+        "zhu": 9,
+        "nei": 7,
+        "fan": 8
+      },
+      "latencyGen": {
+        "choiceRoundTripMs": {
+          "n": 1063,
+          "p50": 34.76,
+          "p95": 151.13,
+          "p99": 187.97,
+          "max": 275.55
+        },
+        "healthMs": {
+          "n": 27,
+          "p50": 47.68,
+          "p95": 162.08,
+          "p99": 180.09,
+          "max": 464.67
+        },
+        "loopDelayP95Ms": 74.45,
+        "loopDelayMaxMs": 250.87
+      },
+      "registrationMs": {
+        "n": 54,
+        "p50": 132.43,
+        "p95": 305.7,
+        "p99": 317.94,
+        "max": 320.35
+      },
+      "traffic": {
+        "lobbyFrames": 5238,
+        "roomPlayersLobbyFrames": 3480,
+        "watcherLobbyFrames": 582,
+        "lobbyBytes": 27435186,
+        "gameStates": 1774,
+        "choiceRequests": 1063,
+        "choiceClosures": 1063
+      },
+      "matchSec": 3.01,
+      "prepMs": 929.66,
+      "runtimeSec": 6.95,
+      "serverAndClientRssMib": 307.5,
+      "combinedCpuSec": 11.56,
+      "zeroAssumed": "No private internet simulation, no WAN or multi-node results, server and test sockets share a Node process."
+    },
+    "sameSizeAfter": {
+      "runtime": "v24.24.0",
+      "rooms": 24,
+      "humansPerRoom": 2,
+      "watchers": 6,
+      "sockets": 54,
+      "maxSimultaneous": 24,
+      "finished": 24,
+      "win": {
+        "fan": 6,
+        "nei": 5,
+        "zhu": 13
+      },
+      "latencyGen": {
+        "choiceRoundTripMs": {
+          "n": 1891,
+          "p50": 34.61,
+          "p95": 137.89,
+          "p99": 160.46,
+          "max": 202.97
+        },
+        "healthMs": {
+          "n": 71,
+          "p50": 44.64,
+          "p95": 119.1,
+          "p99": 220.14,
+          "max": 504.72
+        },
+        "loopDelayP95Ms": 88.47,
+        "loopDelayMaxMs": 332.14
+      },
+      "registrationMs": {
+        "n": 54,
+        "p50": 179.96,
+        "p95": 485.15,
+        "p99": 524.91,
+        "max": 552.02
+      },
+      "traffic": {
+        "lobbyFrames": 234,
+        "roomPlayersLobbyFrames": 0,
+        "watcherLobbyFrames": 162,
+        "lobbyBytes": 1084884,
+        "gameStates": 2592,
+        "choiceRequests": 1891,
+        "choiceClosures": 1891
+      },
+      "matchSec": 7.39,
+      "prepMs": 60.9,
+      "runtimeSec": 11.98,
+      "serverAndClientRssMib": 306.1,
+      "combinedCpuSec": 15.71,
+      "zeroAssumed": "No private internet simulation, no WAN or multi-node results, server and test sockets share a Node process."
+    },
+    "peakTested": {
+      "runtime": "v24.24.0",
+      "rooms": 56,
+      "humansPerRoom": 2,
+      "watchers": 8,
+      "sockets": 120,
+      "maxSimultaneous": 56,
+      "finished": 56,
+      "win": {
+        "fan": 27,
+        "zhu": 22,
+        "nei": 7
+      },
+      "latencyGen": {
+        "choiceRoundTripMs": {
+          "n": 3696,
+          "p50": 56.16,
+          "p95": 193.58,
+          "p99": 532.27,
+          "max": 541.79
+        },
+        "healthMs": {
+          "n": 66,
+          "p50": 35.39,
+          "p95": 174.39,
+          "p99": 484.38,
+          "max": 560.69
+        },
+        "loopDelayP95Ms": 110.49,
+        "loopDelayMaxMs": 460.06
+      },
+      "registrationMs": {
+        "n": 120,
+        "p50": 140.08,
+        "p95": 363.95,
+        "p99": 474.8,
+        "max": 633.75
+      },
+      "traffic": {
+        "lobbyFrames": 552,
+        "roomPlayersLobbyFrames": 0,
+        "watcherLobbyFrames": 384,
+        "lobbyBytes": 6054528,
+        "gameStates": 4978,
+        "choiceRequests": 3696,
+        "choiceClosures": 3696
+      },
+      "matchSec": 8.4,
+      "prepMs": 146.22,
+      "runtimeSec": 16.31,
+      "serverAndClientRssMib": 376.8,
+      "combinedCpuSec": 24.79,
+      "zeroAssumed": "No private internet simulation, no WAN or multi-node results, server and test sockets share a Node process."
+    },
+    "scope": "Actual HTTP registers and authenticated WebSocket clients targeting only 127.0.0.1. Randomized matches; other workloads on the same host. The shape of lobby broadcasts is comparable, absolute times are not a production SLO."
+  }
+}

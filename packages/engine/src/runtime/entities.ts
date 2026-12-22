@@ -6,6 +6,9 @@ import type {
 } from "@noname/protocol";
 import { createVirtualElement, VirtualElement } from "../vdom/index.js";
 
+export type CardColor = "red" | "black" | "none";
+export type SkillCardPosition = "h" | "hs" | "he" | "hes";
+
 export interface CardInit {
   cardId: string;
   name: string;
@@ -15,6 +18,7 @@ export interface CardInit {
   type?: "basic" | "trick" | "delay" | "equip";
   subtype?: string;
   yingbianTags?: readonly string[];
+  color?: CardColor;
 }
 
 export class CardEntity extends VirtualElement {
@@ -26,7 +30,9 @@ export class CardEntity extends VirtualElement {
   type?: "basic" | "trick" | "delay" | "equip";
   subtype?: string;
   viewAs?: string;
+  expansionKey?: string;
   readonly yingbianTags: readonly string[];
+  private readonly virtualColor?: CardColor;
 
   constructor(init: CardInit) {
     super("div");
@@ -39,11 +45,17 @@ export class CardEntity extends VirtualElement {
     this.type = init.type;
     this.subtype = init.subtype;
     this.yingbianTags = init.yingbianTags ?? [];
+    this.virtualColor = init.color;
     this.dataset.cardId = init.cardId;
     this.dataset.cardName = init.name;
     if (this.nature) {
       this.classList.add(this.nature);
     }
+  }
+
+  get color(): CardColor {
+    return this.virtualColor ?? (this.suit === "heart" || this.suit === "diamond" ? "red"
+      : this.suit === "spade" || this.suit === "club" ? "black" : "none");
   }
 
   toSnapshot(): CardSnapshot {
@@ -109,7 +121,8 @@ export class PlayerEntity extends VirtualElement {
 
   cardForOwner(card: CardEntity): CardSnapshot {
     const data=card.toSnapshot();
-    if (this.skills.includes("wushen") && card.suit==="heart") return {...data,viewAs:"sha",viewAsNature:""};
+    if (card.suit === "spade" && this.skills.includes("hongyan")) data.suit = "heart";
+    if (this.skills.includes("wushen") && data.suit==="heart") return {...data,viewAs:"sha",viewAsNature:""};
     return card.name==="suijiyingbian" && this.lastBasicOrTrick
       ? {...data, viewAs:this.lastBasicOrTrick.name,viewAsNature:this.lastBasicOrTrick.nature} : data;
   }
@@ -153,8 +166,28 @@ export class PlayerEntity extends VirtualElement {
     return ox ? ox.childNodes.filter((c):c is CardEntity=>c instanceof CardEntity) : [];
   }
 
+  getExpansionCards(key?: string): CardEntity[] {
+    return this.node.expansions.childNodes.filter((card): card is CardEntity =>
+      card instanceof CardEntity && (!key || card.expansionKey === key));
+  }
+
+  getPublicMarks(): Record<string, number> {
+    const marks = {...this.marks};
+    for (const card of this.getExpansionCards()) {
+      const key = card.expansionKey;
+      if (key) marks[key] = (marks[key] ?? 0) + 1;
+    }
+    return marks;
+  }
+
   cardsForPlay(includeEquip = false): CardEntity[] {
-    return [...this.getCards(includeEquip ? "he" : "h"), ...this.storedCards()];
+    return this.getSkillCards(includeEquip ? "hes" : "hs");
+  }
+
+  getSkillCards(position: SkillCardPosition): CardEntity[] {
+    const cards = this.getCards(position.includes("e") ? "he" : "h");
+    if (position.includes("s")) cards.push(...this.storedCards());
+    return cards;
   }
 
   isDead(): boolean {

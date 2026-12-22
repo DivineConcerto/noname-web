@@ -30,7 +30,7 @@ export const STANDARD_CHARACTERS: CharacterDefinition[] = [
   { id: "guanyu", zhName: "关羽", sex: "male", group: "shu", hp: 4, skills: ["wusheng"] },
   { id: "zhangfei", zhName: "张飞", sex: "male", group: "shu", hp: 4, skills: ["paoxiao"] },
   { id: "zhugeliang", zhName: "诸葛亮", sex: "male", group: "shu", hp: 3, skills: ["guanxing", "kongcheng"] },
-  { id: "zhaoyun", zhName: "赵云", sex: "male", group: "shu", hp: 4, skills: ["longdan", "longdan_shan"] },
+  { id: "zhaoyun", zhName: "赵云", sex: "male", group: "shu", hp: 4, skills: ["longdan"] },
   { id: "machao", zhName: "马超", sex: "male", group: "shu", hp: 4, skills: ["mashu", "tieji"] },
   { id: "huangyueying", zhName: "黄月英", sex: "female", group: "shu", hp: 3, skills: ["jizhi", "qicai"] },
 
@@ -151,9 +151,10 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
     id: "tuxi",
     name: "突袭",
     description: "摸牌阶段，你可以改为获得至多两名其他角色的各一张手牌。",
-    trigger: { player: "phaseDrawBefore" },
-    filter: (match, _event, player) =>
-      match.alivePlayers.some((p) => p !== player && p.getCards("h").length > 0),
+    trigger: { player: "phaseDrawBegin" },
+    priority: 2,
+    filter: (match, event, player) =>
+      Number(event.num ?? 2) > 0 && match.alivePlayers.some((p) => p !== player && p.getCards("h").length > 0),
     content: async (match, event, player) => {
       const candidates = match.alivePlayers.filter((p) => p !== player && p.getCards("h").length > 0);
       const targets = await match.askChooseTarget(
@@ -164,7 +165,7 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
         false
       );
       if (targets.length === 0) return;
-      event.cancel();
+      event.num = 0;
       for (const t of targets) {
         const hand = t.getCards("h");
         if (hand.length > 0) {
@@ -231,7 +232,7 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
       for (let safety = 0; safety < 20; safety++) {
         if (!player.alive) break;
         const res = await match.judge(player, "luoshen", (c) => isBlackSuit(c.suit));
-        if (!res.success) break;
+        if (!res.success || !res.card) break;
         await match.gain(player, [res.card], null);
         const again = await match.askBool(player, "【洛神】判定为黑色！是否继续判定？", "luoshen");
         if (!again) break;
@@ -245,7 +246,8 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
     enable: ["chooseToUse", "chooseToRespond"],
     viewAs: { name: "shan" },
     selectCard: [1, 1],
-    filterCard: (card, player) => player.getCards("h").includes(card) && isBlackSuit(card.suit),
+    position: "hs",
+    filterCard: (card) => isBlackSuit(card.suit),
   },
 
   // ==================== SHU ====================
@@ -337,18 +339,25 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
     id: "longdan",
     name: "龙胆",
     description: "你可以将【杀】当【闪】、【闪】当【杀】使用或打出。",
+    group: ["longdan_sha", "longdan_shan"],
+  },
+  {
+    id: "longdan_sha",
+    name: "龙胆·杀",
     enable: ["phaseUse", "chooseToUse", "chooseToRespond"],
     viewAs: { name: "sha" },
     selectCard: [1, 1],
-    filterCard: (card, player) => player.getCards("h").includes(card) && card.name === "shan",
+    position: "hs",
+    filterCard: (card) => card.name === "shan",
   },
   {
     id: "longdan_shan",
-    name: "龙胆",
+    name: "龙胆·闪",
     enable: ["chooseToUse", "chooseToRespond"],
     viewAs: { name: "shan" },
     selectCard: [1, 1],
-    filterCard: (card, player) => player.getCards("h").includes(card) && card.name === "sha",
+    position: "hs",
+    filterCard: (card) => card.name === "sha",
   },
   {
     id: "mashu",
@@ -524,37 +533,26 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
     name: "流离",
     description: "当你成为【杀】的目标时，你可以弃置一张牌并将此【杀】转移给攻击范围内另一名角色。",
     trigger: { target: "shaTarget" },
+    direct: true,
     filter: (match, event, player) => {
-      const src = event.player;
-      return (
-        player.getCards("he").length > 0 &&
-        match.alivePlayers.some((p) => p !== player && p !== src && match.inRange(player, p))
-      );
+      const src = event.player, card = event.card;
+      const blocked = event.blockedTargets as Set<unknown> | undefined;
+      return !!src && card instanceof CardEntity && player.getCards("he").length > 0 &&
+        match.alivePlayers.some(p => p !== player && !blocked?.has(p) && match.inRange(player, p) && match.canTarget(card, src, p, true));
     },
     content: async (match, event, player) => {
-      const src = event.player;
-      const candidates = match.alivePlayers.filter(
-        (p) => p !== player && p !== src && match.inRange(player, p)
-      );
-      const cards = await match.askChooseCard(
-        player,
-        player.getCards("he"),
-        [1, 1],
-        "【流离】弃置一张牌以转移此【杀】",
-        false
-      );
-      if (cards.length !== 1) return;
-      const targets = await match.askChooseTarget(
-        player,
-        candidates,
-        [1, 1],
-        "【流离】选择攻击范围内另一名角色成为【杀】的新目标",
-        true
-      );
-      if (targets.length === 1) {
+      const src = event.player, card = event.card;
+      if (!src || !(card instanceof CardEntity)) return;
+      const blocked = event.blockedTargets as Set<unknown> | undefined;
+      const eligible = match.alivePlayers.filter(p => p !== player && !blocked?.has(p) &&
+        match.inRange(player, p) && match.canTarget(card, src, p, true));
+      const cards = await match.askChooseCard(player, player.getCards("he"), [1, 1], "【流离】可弃置一张牌来转移此【杀】", false);
+      if (!cards[0]) return;
+      const targets = await match.askChooseTarget(player, eligible, [1, 1], "【流离】选择攻击范围内另一名角色成为【杀】的新目标", false);
+      if (targets[0]) {
+        match.emitSkillTrigger(player, "liuli", targets);
         await match.discard(player, cards);
-        event.redirectTarget = targets[0]!;
-        match.log(`${player.nickname} 发动【流离】，将【杀】转移给 ${targets[0]!.nickname}`);
+        event.redirectTarget = targets[0];
       }
     },
   },
@@ -635,16 +633,16 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
     id: "jijiu",
     name: "急救",
     description: "你的回合外，你可以将一张红色牌当【桃】使用。",
-    enable: ["chooseToUse", "chooseToRespond"],
+    enable: ["chooseToUse"],
     viewAs: { name: "tao" },
     selectCard: [1, 1],
     filterCard: (card) => isRedSuit(card.suit),
-    filter: (match, _event, player) => match.currentPlayer !== player,
+    canViewAs: (match, player) => match.currentPlayer !== player,
   },
   {
     id: "wushuang",
     name: "无双",
-    description: "锁定技，你使用【杀】需两张【闪】抵消；你使用【决斗】对方每次需打出两张【杀】。",
+    description: "锁定技，你的【杀】需两张【闪】抵消；你参与【决斗】时，对方每次需打出两张【杀】。",
     forced: true,
     trigger: { player: "shaBegin" },
     content: (_match, event) => {
@@ -654,7 +652,7 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
   {
     id: "lijian",
     name: "离间",
-    description: "出牌阶段限一次，你可以弃置一张牌并选择两名男性角色，视为其中一名对另一名使用【决斗】。",
+    description: "出牌阶段限一次，你可以弃置一张牌，令第二名男性对第一名男性使用不能被【无懈可击】响应的【决斗】。",
     enable: ["phaseUse"],
     usable: 1,
     canActivate: (match, player) =>
@@ -662,12 +660,10 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
       match.alivePlayers.filter((p) => p !== player && p.sex === "male").length >= 2,
     activate: async (match, player) => {
       const males = match.alivePlayers.filter((p) => p !== player && p.sex === "male");
-      const targets = await match.askChooseTarget(player, males, [2, 2], "【离间】选择两名男性角色进行决斗", false);
+      const targets = await match.askChooseTarget(player, males, [2, 2], "【离间】依次选择两名男性角色：第二名对第一名发起【决斗】", false);
       if (targets.length !== 2) return;
       const cards = await match.askChooseCard(player, player.getCards("he"), [1, 1], "【离间】弃置一张牌", false);
       if (cards.length !== 1) return;
-      match.incrementSkillUsage(player, "lijian");
-      await match.discard(player, cards);
       const virtualJuedou = new CardEntity({
         cardId: `virtual_lijian_${Date.now()}`,
         name: "juedou",
@@ -675,7 +671,12 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
         number: 0,
         type: "trick",
       });
-      await match.useCard(targets[0]!, virtualJuedou, [targets[1]!], { rawCards: [], skill: "lijian" });
+      if (!match.canTarget(virtualJuedou, targets[1]!, targets[0]!)) return;
+      match.incrementSkillUsage(player, "lijian");
+      await match.discard(player, cards);
+      if (targets.every(t => t.alive) && !match.gameOver) {
+        await match.useCard(targets[1]!, virtualJuedou, [targets[0]!], { rawCards: [], skill: "lijian", noCounter: true });
+      }
     },
   },
   {

@@ -52,12 +52,23 @@ export async function createServer(options: ServerOptions = {}): Promise<ServerB
     clearImmediate(batch.timer); outbound.delete(roomId);
     hub.broadcastUsers(roomManager.getRoomHumanUserIds(roomId), { type:"game:events",payload:{ roomId,events:batch.events } });
   }
+  // Most lobby messages are caused by a burst of joins during room setup.
+  // Publish once per loop turn and only to users looking at the lobby.
+  let lobbyTimer: ReturnType<typeof setImmediate> | undefined;
+  function broadcastLobby():void {
+    if(lobbyTimer)return;
+    lobbyTimer=setImmediate(()=>{
+      lobbyTimer=undefined;
+      hub.broadcastMatching(()=>({type:"lobby:list",payload:{rooms:roomManager.listRooms()}}),
+        userId=>!roomManager.getRoomForUser(userId));
+    });
+  }
   const roomManager = new RoomManager({
     onRoomExpired:roomId=>{
       const batch=outbound.get(roomId);
       if(batch) clearImmediate(batch.timer);
       outbound.delete(roomId);
-      hub.broadcastAll({type:"lobby:list",payload:{rooms:roomManager.listRooms()}});
+      broadcastLobby();
     },
     onChoiceClosed: (roomId, userId, choiceId) => {
       hub.sendToUser(userId, { type: "game:choice_closed", payload: { roomId, choiceId } });
@@ -85,10 +96,7 @@ export async function createServer(options: ServerOptions = {}): Promise<ServerB
         type: "room:state",
         payload: { room },
       });
-      hub.broadcastAll({
-        type: "lobby:list",
-        payload: { rooms: roomManager.listRooms() },
-      });
+      broadcastLobby();
     },
   });
 
@@ -97,7 +105,9 @@ export async function createServer(options: ServerOptions = {}): Promise<ServerB
     req(req) { return {method:req.method, url:req.url?.split("?")[0], host:req.host,remoteAddress:req.ip}; },
   } } : false });
   await app.register(cors, { origin: true });
-  await app.register(websocket);
+  await app.register(websocket,{options:{maxPayload:16*1024}});
+  const heartbeat=setInterval(()=>hub.heartbeat(),30000);
+  heartbeat.unref();
 
   let audioCatalog: ReturnType<typeof buildAudioCatalog> | undefined;
   app.get("/api/media/audio", async (_req,reply) => {
@@ -162,10 +172,12 @@ export async function createServer(options: ServerOptions = {}): Promise<ServerB
   });
 
   registerAssetRoutes(app, assetRoots);
-  registerWsRoute(app, authService, roomManager, hub);
+  registerWsRoute(app, authService, roomManager, hub, broadcastLobby);
   registerWebDistRoutes(app, webDistRoot);
 
   app.addHook("onClose", async () => {
+    clearInterval(heartbeat);
+    if(lobbyTimer)clearImmediate(lobbyTimer);
     roomManager.close();
     for (const batch of outbound.values()) clearImmediate(batch.timer);
     outbound.clear();

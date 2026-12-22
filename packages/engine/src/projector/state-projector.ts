@@ -29,7 +29,7 @@ function projectPlayerPublic(
     handCount: player.getCards("h").length,
     equips: player.getCards("e").map((c) => c.toSnapshot()),
     judges: player.getCards("j").map((c) => c.toSnapshot()),
-    marks: { ...player.marks },
+    marks: player.getPublicMarks(),
     skills: [...player.skills],
     linked: player.linked,
     turnedOver: player.turnedOver,

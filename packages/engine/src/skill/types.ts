@@ -1,6 +1,6 @@
-import type { CardNature } from "@noname/protocol";
+import type { CardNature, CardSuit } from "@noname/protocol";
 import type { GameEvent } from "../event/game-event.js";
-import type { CardEntity, PlayerEntity } from "../runtime/entities.js";
+import type { CardEntity, PlayerEntity, SkillCardPosition } from "../runtime/entities.js";
 
 /**
  * Forward interface implemented by IdentityMatch / MatchEngine
@@ -20,7 +20,9 @@ export interface MatchEngineApi {
   getMaxHandcard(player: PlayerEntity): number;
   getCardUsable(player: PlayerEntity, cardName: string): number;
   isArmorIgnored(target: PlayerEntity, event?: GameEvent): boolean;
-  canTarget(card: CardEntity, player: PlayerEntity, target: PlayerEntity): boolean;
+  canTarget(card: CardEntity, player: PlayerEntity, target: PlayerEntity, ignoreDistance?: boolean): boolean;
+  getCardSuit(card: CardEntity, owner: PlayerEntity): CardSuit;
+  addExpansion(player: PlayerEntity, key: string, cards: CardEntity[]): Promise<void>;
 
   hasSkill(player: PlayerEntity, skillId: string): boolean;
   getPlayerSkills(player: PlayerEntity): SkillDefinition[];
@@ -42,8 +44,9 @@ export interface MatchEngineApi {
     options?: { notLink?: boolean }
   ): Promise<void>;
   loseHp(target: PlayerEntity, amount: number): Promise<void>;
-  link(target: PlayerEntity, state?: boolean): void;
-  turnOver(target: PlayerEntity): void;
+  link(target: PlayerEntity, state?: boolean): Promise<void>;
+  turnOver(target: PlayerEntity): Promise<void>;
+  changeMaxHp(target: PlayerEntity, amount: number): Promise<void>;
   recast(player: PlayerEntity, card: CardEntity): Promise<void>;
   equipCard(player: PlayerEntity, card: CardEntity): Promise<void>;
   recover(target: PlayerEntity, amount: number, source?: PlayerEntity | null): Promise<void>;
@@ -51,7 +54,7 @@ export interface MatchEngineApi {
     player: PlayerEntity,
     reason: string,
     predicate: (card: CardEntity) => boolean
-  ): Promise<{ card: CardEntity; success: boolean }>;
+  ): Promise<{ card: CardEntity | null; suit: CardSuit; success: boolean }>;
   useCard(
     player: PlayerEntity,
     card: CardEntity,
@@ -63,6 +66,7 @@ export interface MatchEngineApi {
       ignoreUsableLimit?: boolean;
       extraShanRequired?: number;
       unrespondable?: boolean;
+      noCounter?: boolean;
     }
   ): Promise<void>;
   askBool(player: PlayerEntity, prompt: string, skillId?: string): Promise<boolean>;
@@ -86,6 +90,7 @@ export interface MatchEngineApi {
     prompt: string,
     forced?: boolean
   ): Promise<string | null>;
+  askUseSha(player: PlayerEntity, targets: PlayerEntity[], prompt: string): Promise<boolean>;
   askChooseToRespond(
     player: PlayerEntity,
     cardName: "sha" | "shan" | "tao",
@@ -103,6 +108,8 @@ export interface MatchEngineApi {
   log(text: string): void;
 }
 
+export type SkillEnable = "phaseUse" | "chooseToUse" | "chooseToRespond";
+
 export type TriggerScope = "player" | "source" | "target" | "global";
 
 export interface SkillTriggerConfig {
@@ -113,11 +120,13 @@ export interface SkillTriggerConfig {
 }
 
 export interface SkillModConfig {
+  cardSuit?: (card: CardEntity, suit: CardSuit, owner: PlayerEntity) => CardSuit;
   maxHandcard?: (player: PlayerEntity, current: number, match: MatchEngineApi) => number;
   cardUsable?: (cardName: string, player: PlayerEntity, current: number, match: MatchEngineApi) => number;
   globalFrom?: (from: PlayerEntity, to: PlayerEntity, current: number, match: MatchEngineApi) => number;
   globalTo?: (from: PlayerEntity, to: PlayerEntity, current: number, match: MatchEngineApi) => number;
   attackRange?: (player: PlayerEntity, current: number, match: MatchEngineApi) => number;
+  extraShaTarget?: (player: PlayerEntity, target: PlayerEntity, match: MatchEngineApi) => boolean;
   targetEnabled?: (
     card: CardEntity,
     player: PlayerEntity,
@@ -141,14 +150,19 @@ export interface SkillDefinition {
   equipSkill?: boolean;
   equipSubtype?: "equip1" | "equip2" | "equip3" | "equip4" | "equip5";
   priority?: number;
+  direct?: boolean;
 
   trigger?: SkillTriggerConfig;
   filter?: (match: MatchEngineApi, event: GameEvent, player: PlayerEntity) => boolean;
   content?: (match: MatchEngineApi, event: GameEvent, player: PlayerEntity) => Promise<void> | void;
 
-  enable?: Array<"phaseUse" | "chooseToUse" | "chooseToRespond">;
+  /** Registered subskills inherit ownership, but are presented and counted separately. */
+  group?: readonly string[];
+  grantToOthers?: readonly string[];
+  enable?: readonly SkillEnable[];
   usable?: number;
   viewAs?: { name: string; nature?: CardNature };
+  position?: SkillCardPosition;
   filterCard?: (card: CardEntity, player: PlayerEntity, match: MatchEngineApi) => boolean;
   selectCard?: [number, number];
   filterTarget?: (
@@ -159,6 +173,8 @@ export interface SkillDefinition {
   ) => boolean;
   selectTarget?: [number, number];
   canActivate?: (match: MatchEngineApi, player: PlayerEntity) => boolean;
+  canViewAs?: (match: MatchEngineApi, player: PlayerEntity, context: SkillEnable) => boolean;
+  payViewAs?: (match: MatchEngineApi, player: PlayerEntity) => void | Promise<void>;
   activate?: (
     match: MatchEngineApi,
     player: PlayerEntity,

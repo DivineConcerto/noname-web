@@ -1,5 +1,6 @@
 import type {
   CardNature,
+  CardSuit,
   ChoiceCandidateButton,
   ChoiceResponse,
   GamePhase,
@@ -23,7 +24,7 @@ import {
 import { GameContext } from "../runtime/context.js";
 import { CardEntity, PlayerEntity } from "../runtime/entities.js";
 import { SkillRegistry } from "../skill/registry.js";
-import type { MatchEngineApi, SkillDefinition } from "../skill/types.js";
+import type { MatchEngineApi, SkillDefinition, SkillEnable } from "../skill/types.js";
 
 export function getIdentityDistribution(playerCount: number): Identity[] {
   switch (playerCount) {
@@ -78,7 +79,20 @@ export interface CardConservationAudit {
     equips: number;
     judges: number;
     stored: number;
+    expansions: number;
   };
+}
+
+interface CardPlay {
+  card: CardEntity;
+  rawCards: CardEntity[];
+  skill?: SkillDefinition;
+}
+
+interface CardResponse {
+  responded: boolean;
+  card?: CardEntity;
+  rawCards?: CardEntity[];
 }
 
 export class IdentityMatch implements MatchEngineApi {
@@ -99,6 +113,7 @@ export class IdentityMatch implements MatchEngineApi {
   private _gameOver = false;
   private readonly materials = new WeakMap<CardEntity,CardEntity[]>();
   private readonly resolvingDeaths = new Set<string>();
+  private virtualCardSeq = 0;
 
   constructor(options: IdentityMatchOptions) {
     this.ctx = options.ctx;
@@ -279,8 +294,8 @@ export class IdentityMatch implements MatchEngineApi {
 
     this.resetTurnState(player);
     if (player.turnedOver) {
-      player.turnedOver = false;
       this.ctx._status.currentPlayer = player;
+      await this.turnOver(player);
       this.log(`=== 第 ${this.roundNumber} 轮：${player.nickname} 翻回正面，跳过本回合 ===`);
       this.notifyState();
       return;
@@ -387,7 +402,7 @@ export class IdentityMatch implements MatchEngineApi {
       delete jCard.viewAs;
       // Move judge card to processing pile
       this.ctx.ui.special.appendChild(jCard);
-      const cancelled = await this.askWuxie(judgeName, player, player);
+      const cancelled = await this.askWuxie(judgeName, player, player, [jCard]);
       if (cancelled) {
         if (judgeName === "shandian") {
           this.passShandian(player, jCard);
@@ -444,7 +459,7 @@ export class IdentityMatch implements MatchEngineApi {
     const startIdx = alive.indexOf(from);
     for (let offset = 1; offset <= alive.length; offset++) {
       const next = alive[(startIdx + offset) % alive.length]!;
-      if (!next.getCards("j").some((c) => c.name === "shandian")) {
+      if (!next.getCards("j").some((c) => (c.viewAs ?? c.name) === "shandian")) {
         if (card.name !== "shandian") card.viewAs = "shandian";
         next.addJudgeCard(card);
         this.log(`【闪电】传递给 ${next.nickname}`);
@@ -501,7 +516,7 @@ export class IdentityMatch implements MatchEngineApi {
             const selected = await this.resolveCardTargets(player, this.previewSha(), []);
             if (selected?.length) {
               const provided = await this.askShuForSha(player);
-              if (provided?.card) await this.useCard(player, provided.card, selected, { rawCards: [], skill: "jijiang" });
+              if (provided?.card) await this.useCard(player, provided.card, selected, { rawCards: this.reusableMaterials(provided), skill: "jijiang" });
               else this.setTurnFlag(player, "jijiangFailed", true);
             }
             continue;
@@ -542,44 +557,129 @@ export class IdentityMatch implements MatchEngineApi {
     }
   }
 
-  private async activateViewAsInPhaseUse(
-    player: PlayerEntity,
-    skillDef: SkillDefinition
-  ): Promise<void> {
-    if (!skillDef.viewAs) return;
-    const min = skillDef.selectCard?.[0] ?? 1;
-    const max = skillDef.selectCard?.[1] ?? 1;
-    const candidates = player
-      .cardsForPlay(true)
-      .filter((c) => !skillDef.filterCard || skillDef.filterCard(c, player, this));
-    if (candidates.length < min) return;
+  private virtualCard(name: string, materials: CardEntity[] = [], nature: CardNature = "", owner?: PlayerEntity): CardEntity {
+    const only = materials.length === 1 ? materials[0] : undefined;
+    const first = materials[0];
+    const suitOf = (c: CardEntity) => owner ? this.getCardSuit(c, owner) : c.suit;
+    const colorOf = (c: CardEntity) => {
+      const suit = suitOf(c);
+      return suit === c.suit ? c.color : isRedSuit(suit) ? "red" : suit === "none" ? "none" : "black";
+    };
+    const color = first && materials.every(c => colorOf(c) === colorOf(first)) ? colorOf(first) : "none";
+    const meta = ALL_CARD_META[name];
+    return new CardEntity({
+      cardId: `virtual_${++this.virtualCardSeq}`,
+      name, nature, color, suit: only ? suitOf(only) : "none", number: only?.number ?? 0,
+      type: meta?.type, subtype: meta?.subtype,
+    });
+  }
 
-    const chosen = await this.askChooseCard(
-      player,
-      candidates,
-      [min, max],
-      `【${skillDef.name}】请选择 ${min} 张牌当作【${getCardZhName(skillDef.viewAs.name)}】使用`,
+  private async selectViewAsMaterials(player: PlayerEntity, skill: SkillDefinition): Promise<CardPlay | null> {
+    if (!skill.viewAs || !player.alive || this._gameOver) return null;
+    const [min, max] = skill.selectCard ?? [1, 1];
+    const candidates = this.skills.getViewAsMaterials(player, skill, this);
+    if (candidates.length < min) return null;
+    const cards = max === 0 ? [] : await this.askChooseCard(
+      player, candidates, [min, max],
+      `【${skill.name}】请选择${min === max ? min : min + "–" + max}张牌当作【${getCardZhName(skill.viewAs.name)}】`,
       false
     );
-    if (chosen.length < min) return;
+    if (cards.length < min || (cards.length === 0 && max > 0)) return null;
+    const stillEligible = this.skills.getViewAsMaterials(player, skill, this);
+    if (!cards.every(c => stillEligible.includes(c))) return null;
+    return { card: this.virtualCard(skill.viewAs.name, cards, skill.viewAs.nature, player), rawCards: cards, skill };
+  }
 
-    const virtualCard = new CardEntity({
-      cardId: `virtual_${skillDef.id}_${Date.now()}`,
-      name: skillDef.viewAs.name,
-      suit: chosen.length === 1 ? chosen[0]!.suit : "none",
-      number: chosen.length === 1 ? chosen[0]!.number : 0,
-      type: ALL_CARD_META[skillDef.viewAs.name]?.type,
-      subtype: ALL_CARD_META[skillDef.viewAs.name]?.subtype,
+  private async activateConversion(player: PlayerEntity, play: CardPlay, targets?: PlayerEntity[]): Promise<void> {
+    if (!play.skill) return;
+    if (play.skill.usable !== undefined) this.incrementSkillUsage(player, play.skill.id);
+    this.emitSkillTrigger(player, play.skill.id, targets);
+    await play.skill.payViewAs?.(this, player);
+  }
+
+  private async activateViewAsInPhaseUse(player: PlayerEntity, skillDef: SkillDefinition): Promise<void> {
+    const play = await this.selectViewAsMaterials(player, skillDef);
+    if (!play || !this.isUsableHandCard(player, play.card)) return;
+    const targets = await this.resolveCardTargets(player, play.card, [], play.rawCards);
+    if (targets === null) return;
+    await this.activateConversion(player, play, targets);
+    if (!player.alive || this._gameOver) return;
+    await this.useCard(player, play.card, targets, { rawCards: play.rawCards, skill: skillDef.id });
+  }
+
+  private async selectCardPlay(
+    player: PlayerEntity, names: readonly string[], context: SkillEnable, prompt: string,
+    check?: (card: CardEntity) => boolean,
+  ): Promise<CardPlay | null> {
+    if (!player.alive || this._gameOver) return null;
+    const direct = new Map<string, CardPlay>();
+    for (const material of player.cardsForPlay()) {
+      const card = this.effectiveCard(player, material);
+      if (card && names.includes(card.name) && (!check || check(card))) {
+        direct.set(material.cardId, { card, rawCards: [material] });
+      }
+    }
+    const conversions = this.skills.getViewAsSkills(player, context, null, this).filter(skill =>
+      names.includes(skill.viewAs!.name) && (!check || check(this.virtualCard(skill.viewAs!.name, [], skill.viewAs!.nature)))
+    );
+    if (!direct.size && !conversions.length) return null;
+    const choice = await this.requestPlayerChoice(player, {
+      kind: "chooseToRespond", prompt, forced: false,
+      candidateCardIds: [...direct.keys()], selectCardRange: [conversions.length ? 0 : 1, 1],
+      candidateSkills: conversions.map(skill => skill.id),
     });
+    if (!choice.confirmed) return null;
+    if (choice.skill) {
+      const skill = conversions.find(item => item.id === choice.skill);
+      const play = skill && await this.selectViewAsMaterials(player, skill);
+      return play && (!check || check(play.card)) ? play : null;
+    }
+    return direct.get(choice.cardIds?.[0] ?? "") ?? null;
+  }
 
-    const targets = await this.resolveCardTargets(player, virtualCard, []);
-    if (targets === null || !this.isUsableHandCard(player, virtualCard)) return;
+  private reusableMaterials(response: CardResponse): CardEntity[] {
+    // A supporting character responded first. Use its actual materials only if
+    // another trigger did not already take them out of the public ordering area.
+    return (response.rawCards ?? []).filter(c => c.parentNode === this.ctx.ui.discardPile || c.parentNode === this.ctx.ui.special);
+  }
 
-    this.emitSkillTrigger(player, skillDef.id, targets);
-    await this.useCard(player, virtualCard, targets, {
-      rawCards: chosen,
-      skill: skillDef.id,
-    });
+  private async finishResponse(
+    player: PlayerEntity, play: CardPlay, mode: "respond" | "useCard",
+    target?: PlayerEntity, respondTo: CardEntity[] = [], source?: PlayerEntity,
+  ): Promise<void> {
+    const { card, rawCards } = play;
+    await this.activateConversion(player, play, target ? [target] : undefined);
+    if (!player.alive || this._gameOver) return;
+    const lostHand = rawCards.some(c => c.parentNode === player.node.handcards1);
+    const lostEquip = rawCards.filter(c => c.parentNode === player.node.equips);
+    for (const material of rawCards) this.ctx.ui.special.appendChild(material);
+    this.materials.set(card, rawCards);
+    const evt = this.ctx.createEvent(mode, false);
+    evt.player = player;
+    evt.target = target;
+    evt.source = source;
+    evt.targets = target ? [target] : [];
+    evt.card = card;
+    evt.cards = rawCards;
+    evt.skill = play.skill?.id;
+    evt.respondTo = respondTo;
+    try {
+      this.rememberPlayed(player, card);
+      await this.yingbian(player, card, respondTo);
+      this.emitVisual({
+        type: "use_card", playerId: player.playerId, targetIds: target ? [target.playerId] : [],
+        card: card.toSnapshot(), ...(play.skill ? { skill: play.skill.id } : {}),
+      });
+      this.log(`${player.nickname} ${mode === "useCard" ? "使用" : "打出"}了【${getCardZhName(card.name)}】`);
+      await this.skills.runTriggers(mode, evt, this);
+      if (lostHand) await this.fireLoseHandTrigger(player);
+      if (lostEquip.length) await this.fireLoseEquipTrigger(player, lostEquip);
+      if (card.name === "shan") await this.onResponded(player, card, play.skill?.id);
+    } finally {
+      for (const material of rawCards) {
+        if (material.parentNode === this.ctx.ui.special) this.ctx.ui.discardPile.appendChild(material);
+      }
+    }
   }
 
   private getUsableHandCards(player: PlayerEntity): CardEntity[] {
@@ -616,14 +716,25 @@ export class IdentityMatch implements MatchEngineApi {
     return new Set(tags);
   }
 
-  private effectiveCard(player: PlayerEntity, raw: CardEntity): CardEntity | null {
-    if (player.skills.includes("wushen") && raw.suit==="heart" && (raw.parentNode===player.node.handcards1 || raw.parentNode instanceof CardEntity && raw.parentNode.name==="muniu")) {
-      return new CardEntity({...raw.toSnapshot(),name:"sha",nature:"",type:"basic",subtype:undefined});
+  getCardSuit(card: CardEntity, owner: PlayerEntity): CardSuit {
+    let suit = card.suit;
+    for (const skill of this.getPlayerSkills(owner)) {
+      if (skill.mod?.cardSuit) suit = skill.mod.cardSuit(card, suit, owner);
     }
-    if (raw.name !== "suijiyingbian") return raw;
+    return suit;
+  }
+
+  private effectiveCard(player: PlayerEntity, raw: CardEntity): CardEntity | null {
+    const suit = this.getCardSuit(raw, player);
+    const inHand = raw.parentNode === player.node.handcards1 || (raw.parentNode instanceof CardEntity && raw.parentNode.name === "muniu");
+    if (inHand && suit === "heart" && this.hasSkill(player, "wushen")) {
+      return new CardEntity({...raw.toSnapshot(),name:"sha",suit,nature:"",type:"basic",subtype:undefined});
+    }
+    if (raw.name !== "suijiyingbian") return suit === raw.suit ? raw : new CardEntity({...raw.toSnapshot(), suit});
     const previous = player.lastBasicOrTrick;
     if (!previous || !ALL_CARD_META[previous.name]) return null;
-    return new CardEntity({ ...raw.toSnapshot(), name:previous.name, nature:previous.nature, type:ALL_CARD_META[previous.name]!.type });
+    return new CardEntity({ ...raw.toSnapshot(), suit, name:previous.name,nature:previous.nature,type:ALL_CARD_META[previous.name]!.type,
+      subtype:ALL_CARD_META[previous.name]!.subtype });
   }
 
   private rememberPlayed(player: PlayerEntity, card: CardEntity): void {
@@ -713,7 +824,8 @@ export class IdentityMatch implements MatchEngineApi {
   private async resolveCardTargets(
     player: PlayerEntity,
     card: CardEntity,
-    explicit: PlayerEntity[]
+    explicit: PlayerEntity[],
+    rawCards?: CardEntity[],
   ): Promise<PlayerEntity[] | null> {
     const material = card;
     const effective = this.effectiveCard(player, card);
@@ -780,9 +892,11 @@ export class IdentityMatch implements MatchEngineApi {
     const isFangtian =
       card.name === "sha" &&
       this.hasSkill(player, "equip_fangtian") &&
-      player.getCards("h").length === 1 &&
-      player.getCards("h")[0] === material;
-    const maxTargets = isFangtian ? Math.min(3, candidates.length) : 1;
+      player.getCards("h").length > 0 &&
+      player.getCards("h").every(c => (rawCards ?? [material]).includes(c));
+    const canAddAdjacent = card.name === "sha" && candidates.some(t =>
+      this.getPlayerSkills(player).some(skill => skill.mod?.extraShaTarget?.(player, t, this)));
+    const maxTargets = Math.min(candidates.length, isFangtian ? 3 : canAddAdjacent ? 2 : 1);
 
     let chosen = [...new Set(explicit.filter((t) => candidates.includes(t)))].slice(0, maxTargets);
     if (chosen.length === 0) chosen = await this.askChooseTarget(
@@ -792,6 +906,8 @@ export class IdentityMatch implements MatchEngineApi {
       `请为【${getCardZhName(card.name)}】选择目标`,
       false
     );
+    if (canAddAdjacent && !isFangtian && chosen.length === 2 && !chosen.some(t =>
+      this.getPlayerSkills(player).some(skill => skill.mod?.extraShaTarget?.(player, t, this)))) chosen = chosen.slice(0, 1);
     if (card.name === "jiedao" && chosen.length) {
       const holder = chosen[0]!;
       const sha = new CardEntity({ cardId: "preview", name: "sha", suit: "none", number: 0 });
@@ -817,6 +933,7 @@ export class IdentityMatch implements MatchEngineApi {
       ignoreUsableLimit?: boolean;
       extraShanRequired?: number;
       unrespondable?: boolean;
+      noCounter?: boolean;
     } = {}
   ): Promise<void> {
     const rawCards = options.rawCards ?? (card.parentNode ? [card] : []);
@@ -832,405 +949,409 @@ export class IdentityMatch implements MatchEngineApi {
       this.ctx.ui.special.appendChild(rc);
     }
 
-    if (card.name === "sha" && card.nature && card.nature !== "stab" && this.hasSkill(player,"equip_wuxinghelingshan")) {
-      const natures:Record<string,CardNature>={火:"fire",雷:"thunder",冰:"ice"};
-      const choice=await this.askChooseControl(player,["保留",...Object.keys(natures).filter(n=>natures[n]!==card.nature)],"【五行鹤翎扇】可改为其他属性（本移植含火、雷、冰）",false);
-      if(choice && natures[choice]) card=new CardEntity({...card.toSnapshot(),nature:natures[choice]});
-    }
-    this.materials.set(card,rawCards);
-    this.rememberPlayed(player,card);
-    const effects=await this.yingbian(player,card);
-    if (effects.has("yingbian_add")) {
-      const others=this.alivePlayers.filter(p=>p!==player && !targets.includes(p) && this.canTarget(card,player,p) &&
-        (!["guohe","zhujinqiyuan"].includes(card.name) || p.getCards("hej").length>0));
-      const extra=await this.askChooseTarget(player,others,[1,1],"【应变】可增加一名目标",false);
-      if(extra[0]) targets=[...targets,extra[0]];
-    }
-    if (effects.has("yingbian_remove") && targets.length>1) {
-      const removed=await this.askChooseTarget(player,targets,[1,1],"【应变】可减少一名目标",false);
-      if(removed[0]) targets=targets.filter(p=>p!==removed[0]);
-    }
-    if (card.name === "sha" && this.phase === "phaseUse" && !options.ignoreUsableLimit) {
-      if (!(card.suit==="heart" && player.skills.includes("wushen"))) this.shaUsedThisTurn.set(player.playerId, (this.shaUsedThisTurn.get(player.playerId) ?? 0) + 1);
-      this.setTurnFlag(player, "usedShaInPhaseUse", true);
-    }
+    try {
+      if (card.name === "sha" && card.nature && card.nature !== "stab" && this.hasSkill(player,"equip_wuxinghelingshan")) {
+        const natures:Record<string,CardNature>={火:"fire",雷:"thunder",冰:"ice"};
+        const choice=await this.askChooseControl(player,["保留",...Object.keys(natures).filter(n=>natures[n]!==card.nature)],"【五行鹤翎扇】可改为其他属性（本移植含火、雷、冰）",false);
+        if(choice && natures[choice]) card=new CardEntity({...card.toSnapshot(),color:card.color,nature:natures[choice]});
+      }
+      this.materials.set(card,rawCards);
+      this.rememberPlayed(player,card);
+      const effects=await this.yingbian(player,card);
+      if (effects.has("yingbian_add")) {
+        const others=this.alivePlayers.filter(p=>p!==player && !targets.includes(p) && this.canTarget(card,player,p) &&
+          (!["guohe","zhujinqiyuan"].includes(card.name) || p.getCards("hej").length>0));
+        const extra=await this.askChooseTarget(player,others,[1,1],"【应变】可增加一名目标",false);
+        if(extra[0]) targets=[...targets,extra[0]];
+      }
+      if (effects.has("yingbian_remove") && targets.length>1) {
+        const removed=await this.askChooseTarget(player,targets,[1,1],"【应变】可减少一名目标",false);
+        if(removed[0]) targets=targets.filter(p=>p!==removed[0]);
+      }
+      if (card.name === "sha" && this.phase === "phaseUse" && !options.ignoreUsableLimit) {
+        if (!(card.suit==="heart" && player.skills.includes("wushen"))) this.shaUsedThisTurn.set(player.playerId, (this.shaUsedThisTurn.get(player.playerId) ?? 0) + 1);
+        this.setTurnFlag(player, "usedShaInPhaseUse", true);
+      }
 
-    this.emitVisual({
-      type: "use_card",
-      playerId: player.playerId,
-      targetIds: targets.map((t) => t.playerId),
-      card: card.toSnapshot(),
-      ...(options.skill ? { skill: options.skill } : {}),
-    });
-
-    if (targets.some((t) => t !== player)) {
       this.emitVisual({
-        type: "target_line",
-        fromPlayerId: player.playerId,
-        toPlayerIds: targets.filter((t) => t !== player).map((t) => t.playerId),
-        color: card.name === "sha" ? "red" : "green",
+        type: "use_card",
+        playerId: player.playerId,
+        targetIds: targets.map((t) => t.playerId),
+        card: card.toSnapshot(),
+        ...(options.skill ? { skill: options.skill } : {}),
       });
-    }
 
-    this.log(
-      `${player.nickname} 使用了【${getCardZhName(card.name)}】${
-        targets.length > 0 && targets[0] !== player
-          ? ` → ${targets.map((t) => t.nickname).join("、")}`
-          : ""
-      }`
-    );
-
-    const useEvt = this.ctx.createEvent("useCard", false);
-    useEvt.player = player;
-    useEvt.card = card;
-    useEvt.targets = targets;
-    useEvt.skill = options.skill;
-
-    await this.skills.runTriggers("useCard", useEvt, this);
-
-    if (lostHand) {
-      await this.fireLoseHandTrigger(player);
-    }
-    if (lostEquip) {
-      await this.fireLoseEquipTrigger(player, lostEquipCards);
-    }
-
-    if (targets.length>1 && card.name!=="jiedao" &&
-      (card.name==="sha" || (card.type==="trick" && (!isRedSuit(card.suit) || ["nanman","wanjian","huogong","juedou","chuqibuyi","shuiyanqijunx"].includes(card.name))))) {
-      const ignore=card.name==="sha" && this.hasSkill(player,"equip_qinggang");
-      if (!ignore) targets=targets.filter(t=>{
-        if (!this.hasSkill(t,"equip_heiguangkai")) return true;
-        this.log(`${t.nickname} 的【黑光铠】令此多目标牌对其无效`);return false;
-      });
-    }
-
-    // Dispatch by card type / name
-    if (card.type === "equip") {
-      await this.equipCard(targets[0]??player, rawCards[0] ?? card);
-      return;
-    }
-
-    if (card.name === "lebu" || card.name === "bingliang" || card.name === "shandian") {
-      const dest = targets[0] ?? player;
-      const realCard = rawCards[0];
-      if (realCard) {
-        if (realCard.name !== card.name) realCard.viewAs = card.name;
-        dest.addJudgeCard(realCard);
+      if (targets.some((t) => t !== player)) {
+        this.emitVisual({
+          type: "target_line",
+          fromPlayerId: player.playerId,
+          toPlayerIds: targets.filter((t) => t !== player).map((t) => t.playerId),
+          color: card.name === "sha" ? "red" : "green",
+        });
       }
-      if ((card.name === "lebu" || card.name === "bingliang") && dest !== player) {
-        this.ai.recordHostileAction(player, dest);
-      }
-      return;
-    }
 
-    if (card.name === "tao") {
-      const dest = targets[0] ?? player;
-      if (dest !== player) {
-        this.ai.recordHelpfulAction(player, dest);
+      this.log(
+        `${player.nickname} 使用了【${getCardZhName(card.name)}】${
+          targets.length > 0 && targets[0] !== player
+            ? ` → ${targets.map((t) => t.nickname).join("、")}`
+            : ""
+        }`
+      );
+
+      const useEvt = this.ctx.createEvent("useCard", false);
+      useEvt.player = player;
+      useEvt.card = card;
+      useEvt.targets = targets;
+      useEvt.target = targets[0];
+      useEvt.cards = rawCards;
+      useEvt.skill = options.skill;
+
+      await this.skills.runTriggers("useCard", useEvt, this);
+
+      if (lostHand) {
+        await this.fireLoseHandTrigger(player);
       }
-      await this.recover(dest, 1, player, "tao");
-    } else if (card.name === "jiu") {
-      player.jiuActive = true;
-      player.jiuUsedThisTurn += 1;
-      this.log(`${player.nickname} 使用了【酒】，本回合下一张【杀】伤害 +1！`);
-      this.notifyState();
-    } else if (card.name === "tiesuo") {
-      if (targets.length === 0) {
-        // Recast (重铸): discard tiesuo (already in processing) and draw 1
-        this.log(`${player.nickname} 重铸了【铁索连环】，摸 1 张牌`);
-        await this.draw(player, 1);
-      } else {
-        for (const target of targets) {
-          if (!target.alive || this._gameOver) continue;
-          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("tiesuo",player,target,rawCards));
-          if (cancelled) continue;
-          await this.link(target);
+      if (lostEquip) {
+        await this.fireLoseEquipTrigger(player, lostEquipCards);
+      }
+
+      if (targets.length>1 && card.name!=="jiedao" &&
+        (card.name==="sha" || (card.type==="trick" && (card.color !== "red" || ["nanman","wanjian","huogong","juedou","chuqibuyi","shuiyanqijunx"].includes(card.name))))) {
+        const ignore=card.name==="sha" && this.hasSkill(player,"equip_qinggang");
+        if (!ignore) targets=targets.filter(t=>{
+          if (!this.hasSkill(t,"equip_heiguangkai")) return true;
+          this.log(`${t.nickname} 的【黑光铠】令此多目标牌对其无效`);return false;
+        });
+      }
+
+      if (targets.length > 1 && card.name !== "jiedao" && (card.type === "trick" || card.name === "sha")) {
+        const excluded = new Set<PlayerEntity>();
+        const global = this.ctx.createEvent("useCardTargets", false);
+        global.player = player; global.source = player; global.card = card; global.targets = [...targets];
+        global.excludedTargets = excluded;
+        await this.skills.runTriggers("useCardTargets", global, this);
+        for (const t of targets) {
+          if (!t.alive || excluded.has(t) || this._gameOver) continue;
+          const evt = this.ctx.createEvent("useCardToTargeted", false);
+          evt.player = player; evt.source = player; evt.target = t; evt.targets = [...targets]; evt.card = card;
+          evt.excludedTargets = excluded;
+          await this.skills.runTriggers("useCardToTargeted", evt, this);
+          if (evt._cancelled) excluded.add(t);
         }
+        targets = targets.filter(t => !excluded.has(t));
+        if (!targets.length) return;
       }
-    } else if (card.name === "huogong") {
-      for (const target of targets) {
-        if (!target.alive || this._gameOver) continue;
-        this.ai.recordHostileAction(player, target);
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("huogong",player,target,rawCards));
-        if (cancelled) continue;
-        const tHand = target.getCards("h");
-        if (tHand.length === 0) continue;
-        const shown = await this.askChooseCard(
-          target,
-          tHand,
-          [1, 1],
-          `【火攻】请向 ${player.nickname} 展示一张手牌`,
-          true
-        );
-        const shownCard = shown[0];
-        if (!shownCard) continue;
-        this.log(`${target.nickname} 展示了 ${getCardZhName(shownCard.name)} (${shownCard.suit} ${shownCard.number})`);
-        const matching = player.getCards("h").filter((c) => c.suit === shownCard.suit);
-        if (matching.length > 0) {
-          const drop = await this.askChooseCard(
-            player,
-            matching,
-            [1, 1],
-            `【火攻】是否弃置一张 ${shownCard.suit} 手牌对 ${target.nickname} 造成 1 点火焰伤害？`,
-            false
-          );
-          if (drop.length === 1) {
-            await this.discard(player, drop);
-            await this.damage(target, 1, player, "fire", card);
+
+      // Dispatch by card type / name
+      if (card.type === "equip") {
+        await this.equipCard(targets[0]??player, rawCards[0] ?? card);
+        return;
+      }
+
+      if (card.name === "lebu" || card.name === "bingliang" || card.name === "shandian") {
+        const dest = targets[0] ?? player;
+        const realCard = rawCards[0];
+        if (realCard) {
+          if (realCard.name !== card.name) realCard.viewAs = card.name;
+          dest.addJudgeCard(realCard);
+        }
+        if ((card.name === "lebu" || card.name === "bingliang") && dest !== player) {
+          this.ai.recordHostileAction(player, dest);
+        }
+        return;
+      }
+
+      if (card.name === "tao") {
+        const dest = targets[0] ?? player;
+        if (dest !== player) {
+          this.ai.recordHelpfulAction(player, dest);
+        }
+        await this.recover(dest, 1, player, "tao");
+      } else if (card.name === "jiu") {
+        player.jiuActive = true;
+        player.jiuUsedThisTurn += 1;
+        this.log(`${player.nickname} 使用了【酒】，本回合下一张【杀】伤害 +1！`);
+        this.notifyState();
+      } else if (card.name === "tiesuo") {
+        if (targets.length === 0) {
+          // Recast (重铸): discard tiesuo (already in processing) and draw 1
+          this.log(`${player.nickname} 重铸了【铁索连环】，摸 1 张牌`);
+          await this.draw(player, 1);
+        } else {
+          for (const target of targets) {
+            if (!target.alive || this._gameOver) continue;
+            const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("tiesuo",player,target,rawCards));
+            if (cancelled) continue;
+            await this.link(target);
           }
         }
-      }
-    } else if (card.name === "sha") {
-      await this.resolveSha(player,card,targets,{...options, rawCards, unrespondable:options.unrespondable || effects.has("yingbian_hit") || (card.suit==="heart" && player.skills.includes("wushen")),extraDamage:effects.has("yingbian_damage")?1:0});
-    } else if (card.name === "du") {
-      this.log(`${player.nickname} 使用了【毒】，失去 1 点体力`);
-      await this.loseHp(player, 1);
-    } else if (card.name === "dongzhuxianji") {
-      for (const target of targets) {
-        if (!target.alive || this._gameOver || (!effects.has("yingbian_hit") && await this.askWuxie("dongzhuxianji",player,target,rawCards))) continue;
-        await this.arrangeTopAndBottom(target, 2, "洞烛先机");
-        await this.draw(target, 2);
-      }
-    } else if (card.name === "chuqibuyi") {
-      for (const target of targets) {
-        if (!target.alive || this._gameOver) continue;
-        this.ai.recordHostileAction(player, target);
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("chuqibuyi",player,target,rawCards));
-        if (cancelled) continue;
-        const tHand = target.getCards("h");
-        if (tHand.length === 0) continue;
-        const picked = await this.askChooseCard(player, tHand, [1, 1], `【出其不意】展示 ${target.nickname} 一张手牌`, true);
-        const shown = picked[0];
-        if (!shown) continue;
-        this.log(`${target.nickname} 展示了 ${getCardZhName(shown.name)} (${shown.suit})`);
-        if (shown.suit !== card.suit) {
-          await this.damage(target, 1, player, "", card);
+      } else if (card.name === "huogong") {
+        for (const target of targets) {
+          if (!target.alive || this._gameOver) continue;
+          this.ai.recordHostileAction(player, target);
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("huogong",player,target,rawCards));
+          if (cancelled) continue;
+          const tHand = target.getCards("h");
+          if (tHand.length === 0) continue;
+          const shown = await this.askChooseCard(
+            target,
+            tHand,
+            [1, 1],
+            `【火攻】请向 ${player.nickname} 展示一张手牌`,
+            true
+          );
+          const shownCard = shown[0];
+          if (!shownCard) continue;
+          const shownSuit = this.getCardSuit(shownCard, target);
+          this.log(`${target.nickname} 展示了 ${getCardZhName(shownCard.name)} (${shownSuit} ${shownCard.number})`);
+          const matching = player.getCards("h").filter(c => this.getCardSuit(c, player) === shownSuit);
+          if (matching.length > 0) {
+            const drop = await this.askChooseCard(
+              player,
+              matching,
+              [1, 1],
+              `【火攻】是否弃置一张 ${shownSuit} 手牌对 ${target.nickname} 造成 1 点火焰伤害？`,
+              false
+            );
+            if (drop.length === 1) {
+              await this.discard(player, drop);
+              await this.damage(target, 1, player, "fire", card);
+            }
+          }
         }
-      }
-    } else if (card.name === "zhujinqiyuan") {
-      for (const target of targets) {
-        if (!target.alive || this._gameOver) continue;
-        this.ai.recordHostileAction(player, target);
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("zhujinqiyuan",player,target,rawCards));
-        if (cancelled) continue;
-        const tCards = target.getCards("hej");
-        if (tCards.length === 0) continue;
-        const dist = this.getDistance(player, target);
-        const picked = await this.askChooseCard(
-          player,
-          tCards,
-          [1, 1],
-          dist <= 1
-            ? `【逐近弃远】距离为 1，获得 ${target.nickname} 一张牌`
-            : `【逐近弃远】距离大于 1，弃置 ${target.nickname} 一张牌`,
-          true
-        );
-        if (picked.length > 0) {
-          if (dist <= 1) {
-            await this.gain(player, picked, target);
-          } else {
+      } else if (card.name === "sha") {
+        await this.resolveSha(player,card,targets,{...options, rawCards, unrespondable:options.unrespondable || effects.has("yingbian_hit") || (card.suit==="heart" && player.skills.includes("wushen")),extraDamage:effects.has("yingbian_damage")?1:0});
+      } else if (card.name === "du") {
+        this.log(`${player.nickname} 使用了【毒】，失去 1 点体力`);
+        await this.loseHp(player, 1);
+      } else if (card.name === "dongzhuxianji") {
+        for (const target of targets) {
+          if (!target.alive || this._gameOver || (!effects.has("yingbian_hit") && await this.askWuxie("dongzhuxianji",player,target,rawCards))) continue;
+          await this.arrangeTopAndBottom(target, 2, "洞烛先机");
+          await this.draw(target, 2);
+        }
+      } else if (card.name === "chuqibuyi") {
+        for (const target of targets) {
+          if (!target.alive || this._gameOver) continue;
+          this.ai.recordHostileAction(player, target);
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("chuqibuyi",player,target,rawCards));
+          if (cancelled) continue;
+          const tHand = target.getCards("h");
+          if (tHand.length === 0) continue;
+          const picked = await this.askChooseCard(player, tHand, [1, 1], `【出其不意】展示 ${target.nickname} 一张手牌`, true);
+          const shown = picked[0];
+          if (!shown) continue;
+          this.log(`${target.nickname} 展示了 ${getCardZhName(shown.name)} (${shown.suit})`);
+          if (shown.suit !== card.suit) {
+            await this.damage(target, 1, player, "", card);
+          }
+        }
+      } else if (card.name === "zhujinqiyuan") {
+        for (const target of targets) {
+          if (!target.alive || this._gameOver) continue;
+          this.ai.recordHostileAction(player, target);
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("zhujinqiyuan",player,target,rawCards));
+          if (cancelled) continue;
+          const tCards = target.getCards("hej");
+          if (tCards.length === 0) continue;
+          const dist = this.getDistance(player, target);
+          const picked = await this.askChooseCard(
+            player,
+            tCards,
+            [1, 1],
+            dist <= 1
+              ? `【逐近弃远】距离为 1，获得 ${target.nickname} 一张牌`
+              : `【逐近弃远】距离大于 1，弃置 ${target.nickname} 一张牌`,
+            true
+          );
+          if (picked.length > 0) {
+            if (dist <= 1) {
+              await this.gain(player, picked, target);
+            } else {
+              await this.discard(target, picked);
+            }
+          }
+        }
+      } else if (card.name === "shuiyanqijunx") {
+        for (const target of targets) {
+          if (!target.alive || this._gameOver) continue;
+          this.ai.recordHostileAction(player, target);
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("shuiyanqijunx",player,target,rawCards));
+          if (cancelled) continue;
+          const equips = target.getCards("e");
+          if (equips.length > 0) {
+            const ctrl = await this.askChooseControl(
+              target,
+              ["弃置装备区所有牌", "受到1点雷电伤害"],
+              "【水淹七军】请选择一项",
+              true
+            );
+            if (ctrl === "弃置装备区所有牌") {
+              await this.discard(target, equips);
+              continue;
+            }
+          }
+          await this.damage(target, 1, player, "thunder", card);
+        }
+      } else if (card.name === "chiling") {
+        for (const target of targets) {
+          if (!target.alive || this._gameOver) continue;
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("chiling",player,target,rawCards));
+          if (cancelled) continue;
+          const equips = target.getCards("e");
+          if (equips.length > 0) {
+            const ctrl = await this.askChooseControl(
+              target,
+              ["弃置一张装备牌", "失去1点体力"],
+              "【敕令】请选择一项",
+              true
+            );
+            if (ctrl === "弃置一张装备牌") {
+              await this.discard(target, [equips[0]!]);
+              continue;
+            }
+          }
+          await this.loseHp(target, 1);
+        }
+      } else if (card.name === "wuzhong") {
+        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("wuzhong",player,player,rawCards));
+        if (!cancelled) {
+          await this.draw(player, 2);
+        }
+      } else if (card.name === "guohe") {
+        for (const target of targets) {
+          if (!target.alive) continue;
+          this.ai.recordHostileAction(player, target);
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("guohe",player,target,rawCards));
+          if (cancelled) continue;
+          const tCards = target.getCards("hej");
+          if (tCards.length === 0) continue;
+          const picked = await this.askChooseCard(
+            player,
+            tCards,
+            [1, 1],
+            `【过河拆桥】选择弃置 ${target.nickname} 的一张牌`,
+            true
+          );
+          if (picked.length > 0) {
             await this.discard(target, picked);
           }
         }
-      }
-    } else if (card.name === "shuiyanqijunx") {
-      for (const target of targets) {
-        if (!target.alive || this._gameOver) continue;
-        this.ai.recordHostileAction(player, target);
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("shuiyanqijunx",player,target,rawCards));
-        if (cancelled) continue;
-        const equips = target.getCards("e");
-        if (equips.length > 0) {
-          const ctrl = await this.askChooseControl(
-            target,
-            ["弃置装备区所有牌", "受到1点雷电伤害"],
-            "【水淹七军】请选择一项",
+      } else if (card.name === "shunshou") {
+        for (const target of targets) {
+          if (!target.alive) continue;
+          this.ai.recordHostileAction(player, target);
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("shunshou",player,target,rawCards));
+          if (cancelled) continue;
+          const tCards = target.getCards("hej");
+          if (tCards.length === 0) continue;
+          const picked = await this.askChooseCard(
+            player,
+            tCards,
+            [1, 1],
+            `【顺手牵羊】选择获得 ${target.nickname} 的一张牌`,
             true
           );
-          if (ctrl === "弃置装备区所有牌") {
-            await this.discard(target, equips);
+          if (picked.length > 0) {
+            await this.gain(player, picked, target);
+          }
+        }
+      } else if (card.name === "juedou") {
+        for (const target of targets) {
+          if (!target.alive) continue;
+          this.ai.recordHostileAction(player, target);
+          const cancelled = (!options.noCounter && !effects.has("yingbian_hit") && await this.askWuxie("juedou",player,target,rawCards));
+          if (cancelled) continue;
+          await this.resolveJuedou(player, target, card);
+        }
+      } else if (card.name === "nanman") {
+        for (const target of targets) {
+          if (!target.alive || this._gameOver) continue;
+          if (this.hasSkill(target, "equip_tengjia")) {
+            this.log(`${target.nickname} 的防具抵挡了【南蛮入侵】`);
             continue;
           }
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("nanman",player,target,rawCards));
+          if (cancelled) continue;
+          const resp = await this.askChooseToRespond(target, "sha", "【南蛮入侵】请打出一张【杀】，否则受到1点伤害", false, rawCards, player);
+          if (!resp.responded) {
+            await this.damage(target, 1, player, "", card);
+          }
         }
-        await this.damage(target, 1, player, "thunder", card);
-      }
-    } else if (card.name === "chiling") {
-      for (const target of targets) {
-        if (!target.alive || this._gameOver) continue;
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("chiling",player,target,rawCards));
-        if (cancelled) continue;
-        const equips = target.getCards("e");
-        if (equips.length > 0) {
-          const ctrl = await this.askChooseControl(
-            target,
-            ["弃置一张装备牌", "失去1点体力"],
-            "【敕令】请选择一项",
-            true
-          );
-          if (ctrl === "弃置一张装备牌") {
-            await this.discard(target, [equips[0]!]);
+      } else if (card.name === "wanjian") {
+        for (const target of targets) {
+          if (!target.alive || this._gameOver) continue;
+          if (this.hasSkill(target, "equip_tengjia")) {
+            this.log(`${target.nickname} 的防具抵挡了【万箭齐发】`);
             continue;
           }
-        }
-        await this.loseHp(target, 1);
-      }
-    } else if (card.name === "wuzhong") {
-      const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("wuzhong",player,player,rawCards));
-      if (!cancelled) {
-        await this.draw(player, 2);
-      }
-    } else if (card.name === "guohe") {
-      for (const target of targets) {
-        if (!target.alive) continue;
-        this.ai.recordHostileAction(player, target);
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("guohe",player,target,rawCards));
-        if (cancelled) continue;
-        const tCards = target.getCards("hej");
-        if (tCards.length === 0) continue;
-        const picked = await this.askChooseCard(
-          player,
-          tCards,
-          [1, 1],
-          `【过河拆桥】选择弃置 ${target.nickname} 的一张牌`,
-          true
-        );
-        if (picked.length > 0) {
-          await this.discard(target, picked);
-        }
-      }
-    } else if (card.name === "shunshou") {
-      for (const target of targets) {
-        if (!target.alive) continue;
-        this.ai.recordHostileAction(player, target);
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("shunshou",player,target,rawCards));
-        if (cancelled) continue;
-        const tCards = target.getCards("hej");
-        if (tCards.length === 0) continue;
-        const picked = await this.askChooseCard(
-          player,
-          tCards,
-          [1, 1],
-          `【顺手牵羊】选择获得 ${target.nickname} 的一张牌`,
-          true
-        );
-        if (picked.length > 0) {
-          await this.gain(player, picked, target);
-        }
-      }
-    } else if (card.name === "juedou") {
-      for (const target of targets) {
-        if (!target.alive) continue;
-        this.ai.recordHostileAction(player, target);
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("juedou",player,target,rawCards));
-        if (cancelled) continue;
-        await this.resolveJuedou(player, target, card);
-      }
-    } else if (card.name === "nanman") {
-      for (const target of targets) {
-        if (!target.alive || this._gameOver) continue;
-        if (this.hasSkill(target, "equip_tengjia")) {
-          this.log(`${target.nickname} 的防具抵挡了【南蛮入侵】`);
-          continue;
-        }
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("nanman",player,target,rawCards));
-        if (cancelled) continue;
-        const resp = await this.askChooseToRespond(target, "sha", "【南蛮入侵】请打出一张【杀】，否则受到1点伤害");
-        if (!resp.responded) {
-          await this.damage(target, 1, player, "", card);
-        }
-      }
-    } else if (card.name === "wanjian") {
-      for (const target of targets) {
-        if (!target.alive || this._gameOver) continue;
-        if (this.hasSkill(target, "equip_tengjia")) {
-          this.log(`${target.nickname} 的防具抵挡了【万箭齐发】`);
-          continue;
-        }
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("wanjian",player,target,rawCards));
-        if (cancelled) continue;
-        const resp = await this.askChooseToRespond(target, "shan", "【万箭齐发】请打出一张【闪】，否则受到1点伤害");
-        if (!resp.responded) {
-          await this.damage(target, 1, player, "", card);
-        }
-      }
-    } else if (card.name === "taoyuan") {
-      for (const target of targets) {
-        if (!target.alive || target.hp >= target.maxHp) continue;
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("taoyuan",player,target,rawCards));
-        if (cancelled) continue;
-        await this.recover(target, 1, player);
-      }
-    } else if (card.name === "wugu") {
-      const revealCount = targets.length;
-      const revealed = this.pullFromDrawPile(revealCount);
-      for (const c of revealed) {
-        this.ctx.ui.special.appendChild(c);
-      }
-      const remaining = [...revealed];
-      for (const target of targets) {
-        if (!target.alive || remaining.length === 0) continue;
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("wugu",player,target,rawCards));
-        if (cancelled) continue;
-        const buttons: ChoiceCandidateButton[] = remaining.map((c) => ({
-          id: c.cardId,
-          label: `${getCardZhName(c.name)} (${c.suit} ${c.number})`,
-          kind: "card",
-          card: c.toSnapshot(),
-        }));
-        const res = await this.requestPlayerChoice(target, {
-          kind: "chooseButton",
-          prompt: "【五谷丰登】请选择获得一张牌",
-          forced: true,
-          buttons,
-          selectButtonRange: [1, 1],
-        });
-        const pickId = res.buttonIds?.[0];
-        const pickedIdx = remaining.findIndex((c) => c.cardId === pickId);
-        const cardPicked = remaining.splice(pickedIdx >= 0 ? pickedIdx : 0, 1)[0]!;
-        await this.gain(target, [cardPicked], null);
-      }
-      // Discard any unpicked cards from Wugu
-      for (const leftover of remaining) {
-        this.ctx.ui.discardPile.appendChild(leftover);
-      }
-    } else if (card.name === "jiedao") {
-      const target = targets[0];
-      if (target && target.alive) {
-        const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("jiedao",player,target,rawCards));
-        if (!cancelled) {
-          const weapon = target.getCards("e").find((e) => e.subtype === "equip1");
-          const shaTargets = this.alivePlayers.filter(
-            (p) => p !== target && this.inRange(target, p)
-          );
-          let didSha = false;
-          if (shaTargets.length > 0) {
-            const victim = targets[1] && shaTargets.includes(targets[1]) ? targets[1] : null;
-            if (victim) {
-            const resp = await this.askChooseToRespond(
-              target,
-              "sha",
-              `【借刀杀人】对 ${victim.nickname} 使用一张【杀】，否则将武器交给 ${player.nickname}`
-            );
-            if (resp.responded && resp.card) {
-              didSha = true;
-              await this.useCard(target, resp.card, [victim], {
-                rawCards: resp.rawCards ?? [],
-                ignoreUsableLimit: true,
-              });
-            }
-            }
-          }
-          if (!didSha && weapon && weapon.parentNode === target.node.equips) {
-            await this.gain(player, [weapon], target);
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("wanjian",player,target,rawCards));
+          if (cancelled) continue;
+          const resp = await this.askChooseToRespond(target, "shan", "【万箭齐发】请打出一张【闪】，否则受到1点伤害", false, rawCards, player);
+          if (!resp.responded) {
+            await this.damage(target, 1, player, "", card);
           }
         }
+      } else if (card.name === "taoyuan") {
+        for (const target of targets) {
+          if (!target.alive || target.hp >= target.maxHp) continue;
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("taoyuan",player,target,rawCards));
+          if (cancelled) continue;
+          await this.recover(target, 1, player);
+        }
+      } else if (card.name === "wugu") {
+        const revealCount = targets.length;
+        const revealed = this.pullFromDrawPile(revealCount);
+        for (const c of revealed) {
+          this.ctx.ui.special.appendChild(c);
+        }
+        const remaining = [...revealed];
+        for (const target of targets) {
+          if (!target.alive || remaining.length === 0) continue;
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("wugu",player,target,rawCards));
+          if (cancelled) continue;
+          const buttons: ChoiceCandidateButton[] = remaining.map((c) => ({
+            id: c.cardId,
+            label: `${getCardZhName(c.name)} (${c.suit} ${c.number})`,
+            kind: "card",
+            card: c.toSnapshot(),
+          }));
+          const res = await this.requestPlayerChoice(target, {
+            kind: "chooseButton",
+            prompt: "【五谷丰登】请选择获得一张牌",
+            forced: true,
+            buttons,
+            selectButtonRange: [1, 1],
+          });
+          const pickId = res.buttonIds?.[0];
+          const pickedIdx = remaining.findIndex((c) => c.cardId === pickId);
+          const cardPicked = remaining.splice(pickedIdx >= 0 ? pickedIdx : 0, 1)[0]!;
+          await this.gain(target, [cardPicked], null);
+        }
+        // Discard any unpicked cards from Wugu
+        for (const leftover of remaining) {
+          this.ctx.ui.discardPile.appendChild(leftover);
+        }
+      } else if (card.name === "jiedao") {
+        const target = targets[0];
+        if (target && target.alive) {
+          const cancelled = (!effects.has("yingbian_hit") && await this.askWuxie("jiedao",player,target,rawCards));
+          if (!cancelled) {
+            const weapon = target.getCards("e").find((e) => e.subtype === "equip1");
+            const victim = targets[1];
+            const didSha = victim ? await this.askUseSha(
+              target, [victim], `【借刀杀人】对 ${victim.nickname} 使用一张【杀】，否则将武器交给 ${player.nickname}`
+            ) : false;
+            if (!didSha && weapon && weapon.parentNode === target.node.equips) {
+              await this.gain(player, [weapon], target);
+            }
+          }
+        }
       }
-    }
 
-    // Any real cards still sitting in processing pile go to discard pile
-    for (const rc of rawCards) {
-      if (rc.parentNode === this.ctx.ui.special) {
-        this.ctx.ui.discardPile.appendChild(rc);
+    } finally {
+      for (const rc of rawCards) {
+        if (rc.parentNode === this.ctx.ui.special) this.ctx.ui.discardPile.appendChild(rc);
       }
     }
   }
@@ -1241,19 +1362,27 @@ export class IdentityMatch implements MatchEngineApi {
     targets: PlayerEntity[],
     options: {rawCards?:CardEntity[]; extraDamage?:number; extraShanRequired?: number; unrespondable?: boolean }
   ): Promise<void> {
-    for (let target of targets) {
-      if (!target.alive || this._gameOver) continue;
-      this.ai.recordHostileAction(player, target);
-
-      // Liuli redirect check
+    const queue = [...new Set(targets)];
+    const resolved = new Set<PlayerEntity>();
+    while (queue.length) {
+      const target = queue.shift()!;
+      if (!target.alive || this._gameOver || resolved.has(target)) continue;
       const targetEvt = this.ctx.createEvent("shaTarget", false);
       targetEvt.player = player;
+      targetEvt.source = player;
       targetEvt.target = target;
       targetEvt.card = card;
+      targetEvt.blockedTargets = new Set([...queue, ...resolved]);
       await this.skills.runTriggers("shaTarget", targetEvt, this);
-      if (targetEvt.redirectTarget instanceof PlayerEntity && targetEvt.redirectTarget.alive) {
-        target = targetEvt.redirectTarget;
+      const next = targetEvt.redirectTarget;
+      resolved.add(target);
+      if (next instanceof PlayerEntity && next.alive && next !== target &&
+          !resolved.has(next) && !queue.includes(next) && this.canTarget(card, player, next, true)) {
+        queue.push(next);
+        continue;
       }
+      if (targetEvt._cancelled || !target.alive || this._gameOver) continue;
+      this.ai.recordHostileAction(player, target);
 
       const shaEvt = this.ctx.createEvent("sha", false);
       shaEvt.player = player;
@@ -1283,7 +1412,7 @@ export class IdentityMatch implements MatchEngineApi {
             target,
             "shan",
             `请使用一张【闪】响应 ${player.nickname} 的【杀】(${i + 1}/${shanNeeded})`,
-            Boolean(shaEvt.ignoreArmor),options.rawCards
+            Boolean(shaEvt.ignoreArmor),options.rawCards,player
           );
           if (!resp.responded) break;
           shanCount++;
@@ -1344,7 +1473,7 @@ export class IdentityMatch implements MatchEngineApi {
   ): Promise<void> {
     let responder = target;
     let attacker = caster;
-    for (let guard = 0; guard < 30; guard++) {
+    for (let guard = 0; guard < this.deckCards.length + 32; guard++) {
       if (!responder.alive || !attacker.alive || this._gameOver) break;
       const needTwo = this.hasSkill(attacker, "wushuang");
       const needed = needTwo ? 2 : 1;
@@ -1353,7 +1482,7 @@ export class IdentityMatch implements MatchEngineApi {
         const resp = await this.askChooseToRespond(
           responder,
           "sha",
-          `【决斗】请打出一张【杀】(${i + 1}/${needed})`
+          `【决斗】请打出一张【杀】(${i + 1}/${needed})`, false, this.materials.get(card), attacker
         );
         if (!resp.responded) break;
         played++;
@@ -1380,70 +1509,33 @@ export class IdentityMatch implements MatchEngineApi {
     target: PlayerEntity, respondTo:CardEntity[] = []
   ): Promise<boolean> {
     let cancelled = false;
-    let keepAsking = true;
-    let guard = 0;
-
-    while (keepAsking && guard < this.deckCards.length + 20 && !this._gameOver) {
-      keepAsking = false;
-      guard++;
-
+    let counters = 0;
+    while (counters < this.deckCards.length + 20 && !this._gameOver) {
+      let advanced = false;
       for (const p of this.clockwiseAliveFrom(this.currentPlayer ?? target)) {
-        const wuxies = p.cardsForPlay().filter((c) => this.effectiveCard(p, c)?.name === "wuxie");
-        if (wuxies.length === 0) continue;
-
-        // AI smart check: should AI play wuxie here?
+        if (!p.alive) continue;
         if (p.isAI) {
-          const att = this.ai.getAttitude(p, target, this);
-          const isBeneficialTrick = ["wuzhong", "taoyuan", "wugu", "dongzhuxianji"].includes(trickName);
-          const currentlyHelpsTarget = isBeneficialTrick ? !cancelled : cancelled;
-          const wantToFlip = currentlyHelpsTarget ? att < 0 : att > 0;
-          if (!wantToFlip) continue;
+          const attitude = this.ai.getAttitude(p, target, this);
+          const beneficial = ["wuzhong", "taoyuan", "wugu", "dongzhuxianji"].includes(trickName);
+          const helpsTarget = beneficial ? !cancelled : cancelled;
+          if (!(helpsTarget ? attitude < 0 : attitude > 0)) continue;
         }
 
-        const prompt = cancelled
-          ? `是否使用【无懈可击】反制上一张【无懈可击】（恢复【${getCardZhName(trickName)}】对 ${target.nickname} 的效果）？`
+        const idea = `【${getCardZhName(trickName)}】对 ${target.nickname} 的效果`;
+        const prompt = counters
+          ? `是否使用【无懈可击】反制上一张【无懈可击】（${cancelled ? "恢复" : "取消"}${idea}）？`
           : `是否对 ${target.nickname} 的【${getCardZhName(trickName)}】使用【无懈可击】？`;
-
-        const res = await this.requestPlayerChoice(p, {
-          kind: "chooseToRespond",
-          prompt,
-          forced: false,
-          candidateCardIds: wuxies.map((c) => c.cardId),
-          selectCardRange: [1, 1],
-        });
-
-        if (res.confirmed && res.cardIds?.[0]) {
-          const wCard = wuxies.find((c) => c.cardId === res.cardIds![0]);
-          if (wCard) {
-            const effective = this.effectiveCard(p,wCard)!;
-            this.rememberPlayed(p,effective);
-            const wasHand = wCard.parentNode === p.node.handcards1;
-            this.ctx.ui.special.appendChild(wCard);
-            await this.yingbian(p,effective,respondTo);
-            respondTo=[wCard];
-            if (wasHand) await this.fireLoseHandTrigger(p);
-            cancelled = !cancelled;
-            this.emitVisual({
-              type: "use_card",
-              playerId: p.playerId,
-              targetIds: [target.playerId],
-              card: effective.toSnapshot(),
-            });
-            this.log(`${p.nickname} 打出了【无懈可击】！`);
-            // Jizhi triggers on wuxie
-            const useEvt = this.ctx.createEvent("useCard", false);
-            useEvt.player = p;
-            useEvt.card = effective;
-            await this.skills.runTriggers("useCard", useEvt, this);
-
-            if(wCard.parentNode===this.ctx.ui.special) this.ctx.ui.discardPile.appendChild(wCard);
-            keepAsking = true;
-            break; // Restart counter-window so anyone can counter THIS wuxie!
-          }
-        }
+        const play = await this.selectCardPlay(p, ["wuxie"], "chooseToUse", prompt);
+        if (!play) continue;
+        await this.finishResponse(p, play, "useCard", target, respondTo);
+        respondTo = play.rawCards;
+        cancelled = !cancelled;
+        counters++;
+        advanced = true;
+        break; // A new window lets anyone, including the previous user, respond.
       }
+      if (!advanced) break;
     }
-
     return cancelled;
   }
 
@@ -1568,6 +1660,8 @@ export class IdentityMatch implements MatchEngineApi {
     if (target.linked === next) return;
     target.linked = next;
     this.log(`${target.nickname} ${next ? "横置（铁索连环）" : "重置（解除连环）"}`);
+    const evt = this.ctx.createEvent("link", false); evt.player = target;
+    await this.skills.runTriggers("linkAfter", evt, this);
     this.notifyState();
   }
 
@@ -1575,6 +1669,20 @@ export class IdentityMatch implements MatchEngineApi {
     if (!target.alive) return;
     target.turnedOver = !target.turnedOver;
     this.log(`${target.nickname} 将武将牌翻面（${target.turnedOver ? "背面朝上" : "正面朝上"}）`);
+    const evt = this.ctx.createEvent("turnOver", false); evt.player = target;
+    await this.skills.runTriggers("turnOverAfter", evt, this);
+    this.notifyState();
+  }
+
+  async changeMaxHp(target: PlayerEntity, amount: number): Promise<void> {
+    if (!target.alive || !Number.isInteger(amount) || !amount || this._gameOver) return;
+    const next = Math.max(1, target.maxHp + amount);
+    if (next === target.maxHp) return;
+    target.maxHp = next;
+    target.hp = Math.min(target.hp, next);
+    const evt = this.ctx.createEvent("maxHp", false);
+    evt.player = target; evt.target = target; evt.num = amount;
+    await this.skills.runTriggers("maxHpAfter", evt, this);
     this.notifyState();
   }
 
@@ -1603,6 +1711,8 @@ export class IdentityMatch implements MatchEngineApi {
     evt.card = card ?? undefined;
     evt.cards = card ? this.materials.get(card) ?? [card] : [];
     evt.ignoreArmor = options?.ignoreArmor ?? false;
+    evt.notLink = options?.notLink ?? false;
+    evt.wasTurnedOver = target.turnedOver;
 
     await this.skills.runTriggers("damageBefore", evt, this);
     if (evt._cancelled || evt.finished || !target.alive || this._gameOver) return;
@@ -1702,6 +1812,7 @@ export class IdentityMatch implements MatchEngineApi {
     evt.num = amount;
 
     await this.skills.runTriggers("recoverBefore", evt, this);
+    if (evt._cancelled || evt.finished || !target.alive || this._gameOver) return;
     const finalAmt = Math.min(target.maxHp - target.hp, Number(evt.num ?? amount));
     if (finalAmt <= 0) return;
 
@@ -1734,30 +1845,23 @@ export class IdentityMatch implements MatchEngineApi {
       if (wanshaActive && savior !== target && savior !== cur) {
         continue;
       }
+      if (savior === target && target.hp <= 0 && target.alive) {
+        const self = this.ctx.createEvent("dyingSelfBefore", false);
+        self.player = target;
+        self.target = target;
+        await this.skills.runTriggers("dyingSelfBefore", self, this);
+      }
       while (target.hp <= 0 && savior.alive && !this._gameOver) {
         if (savior.isAI && savior !== target && this.ai.getAttitude(savior, target, this) <= 0) {
           break;
         }
-        // Self-rescue with Jiu (酒)
-        if (savior === target) {
-          const jius = savior.cardsForPlay().filter((c) => this.effectiveCard(savior, c)?.name === "jiu");
-          if (jius.length > 0) {
-            const useJiu = await this.askBool(savior, "濒死！是否使用【酒】自救（回复1点体力）？", "jiu");
-            if (useJiu) {
-              this.rememberPlayed(savior,this.effectiveCard(savior,jius[0]!)!);
-              await this.discard(savior, [jius[0]!]);
-              await this.recover(target, 1, savior);
-              continue;
-            }
-          }
-        }
-        const resp = await this.askChooseToRespond(
-          savior,
-          "tao",
-          `${target.nickname} 濒死！是否使用【桃】救援？`
-        );
-        if (!resp.responded) break;
-        await this.recover(target, 1, savior, "tao");
+        const names = savior === target ? ["tao", "jiu"] : ["tao"];
+        const play = await this.selectCardPlay(savior, names, "chooseToUse", savior === target
+          ? "濒死！使用【桃】或【酒】自救？"
+          : `${target.nickname} 濒死！是否使用【桃】救援？`);
+        if (!play) break;
+        await this.finishResponse(savior, play, "useCard", target);
+        await this.recover(target, 1, savior, play.card.name);
       }
       if (target.hp > 0) break;
     }
@@ -1783,7 +1887,10 @@ export class IdentityMatch implements MatchEngineApi {
     if (idx !== -1) { this.ctx.game.players.splice(idx, 1); this.ctx.game.dead.push(target); }
 
     // Discard all hand, equip, and judge cards (preserving full deck conservation)
-    const allCards = [...target.storedCards(),...target.getCards("hej")];
+    const dead = this.ctx.createEvent("die", false);
+    dead.player = target; dead.target = target; dead.source = killer ?? undefined;
+    await this.skills.runTriggers("dieCleanup", dead, this);
+    const allCards = [...target.storedCards(), ...target.getExpansionCards(), ...target.getCards("hej")];
     for (const c of allCards) {
       delete c.viewAs;
       this.ctx.ui.discardPile.appendChild(c);
@@ -1871,10 +1978,11 @@ export class IdentityMatch implements MatchEngineApi {
     player: PlayerEntity,
     reason: string,
     predicate: (card: CardEntity) => boolean
-  ): Promise<{ card: CardEntity; success: boolean }> {
+  ): Promise<{ card: CardEntity | null; suit: CardSuit; success: boolean }> {
     const [top] = this.pullFromDrawPile(1);
     if (!top) {
-      throw new Error("Draw pile exhausted during judge");
+      this.log(`${player.nickname} 的判定【${reason}】未执行：没有可用的牌`);
+      return { card: null, suit: "none", success: false };
     }
     this.ctx.ui.special.appendChild(top);
 
@@ -1887,17 +1995,20 @@ export class IdentityMatch implements MatchEngineApi {
     await this.skills.runTriggers("judgeRetrial", evt, this);
 
     const finalCard = evt.judgeCard as CardEntity;
-    const success = predicate(finalCard);
+    const suit = this.getCardSuit(finalCard, player);
+    evt.judgeSuit = suit;
+    const judged = suit === finalCard.suit ? finalCard : new CardEntity({...finalCard.toSnapshot(), suit});
+    const success = predicate(judged);
 
     this.emitVisual({
       type: "judge",
       playerId: player.playerId,
-      card: finalCard.toSnapshot(),
+      card: judged.toSnapshot(),
       reason,
       success,
     });
     this.log(
-      `${player.nickname} 判定【${reason}】：${getCardZhName(finalCard.name)} (${finalCard.suit} ${finalCard.number}) → ${success ? "生效" : "未生效"}`
+      `${player.nickname} 判定【${reason}】：${getCardZhName(finalCard.name)} (${suit} ${finalCard.number}) → ${success ? "生效" : "未生效"}`
     );
 
     // judgeAfter window (郭嘉 天妒)
@@ -1907,7 +2018,7 @@ export class IdentityMatch implements MatchEngineApi {
       this.ctx.ui.discardPile.appendChild(finalCard);
     }
 
-    return { card: finalCard, success };
+    return { card: finalCard, suit, success };
   }
 
   /** A replacement judgment is a real loss from hand/equipment, not a DOM-only move. */
@@ -1980,8 +2091,10 @@ export class IdentityMatch implements MatchEngineApi {
       selectTargetRange: range,
     });
     if (!res.confirmed) return [];
-    const ids = new Set(res.targetIds ?? []);
-    return candidates.filter((p) => ids.has(p.playerId));
+    const byId = new Map(candidates.map(p => [p.playerId, p]));
+    return (res.targetIds ?? []).flatMap(id => {
+      const target = byId.get(id); return target?.alive ? [target] : [];
+    });
   }
 
   async askChooseControl(
@@ -2003,7 +2116,7 @@ export class IdentityMatch implements MatchEngineApi {
     return new CardEntity({ cardId: "phase_sha", name: "sha", suit: "none", number: 0, type: "basic" });
   }
 
-  private async askShuForSha(lord: PlayerEntity): Promise<{ responded: boolean; card?: CardEntity; rawCards?: CardEntity[] } | null> {
+  private async askShuForSha(lord: PlayerEntity): Promise<CardResponse | null> {
     this.emitSkillTrigger(lord, "jijiang");
     for (const ally of this.clockwiseAliveFrom(lord)) {
       if (ally === lord || ally.group !== "shu" || (ally.isAI && this.ai.getAttitude(ally, lord, this) <= 0)) continue;
@@ -2013,130 +2126,91 @@ export class IdentityMatch implements MatchEngineApi {
     return null;
   }
 
+  async askUseSha(player: PlayerEntity, targets: PlayerEntity[], prompt: string): Promise<boolean> {
+    const viable = (card: CardEntity) => targets.filter(t => this.canTarget(card, player, t));
+    const play = await this.selectCardPlay(player, ["sha"], "chooseToUse", prompt, card => viable(card).length > 0);
+    if (play) {
+      const candidates = viable(play.card);
+      const target = candidates.length === 1 ? candidates[0] : (await this.askChooseTarget(
+        player, candidates, [1, 1], "请选择这张【杀】的目标", false))[0];
+      if (!target) return false;
+      await this.activateConversion(player, play, [target]);
+      if (!player.alive || this._gameOver) return false;
+      await this.useCard(player, play.card, [target], {
+        rawCards: play.rawCards, skill: play.skill?.id, ignoreUsableLimit: true,
+      });
+      return true;
+    }
+
+    const candidates = viable(this.previewSha());
+    if (!candidates.length || !this.hasSkill(player, "jijiang") ||
+        !this.alivePlayers.some(p => p !== player && p.group === "shu") ||
+        !await this.askBool(player, "是否发动主公技【激将】？", "jijiang")) return false;
+    const target = candidates.length === 1 ? candidates[0] : (await this.askChooseTarget(
+      player, candidates, [1, 1], "【激将】请选择这张【杀】的目标", false))[0];
+    if (!target) return false;
+    const provided = await this.askShuForSha(player);
+    if (!provided?.card) return false;
+    await this.useCard(player, provided.card, [target], {rawCards: this.reusableMaterials(provided), skill: "jijiang", ignoreUsableLimit: true});
+    return true;
+  }
+
   async askChooseToRespond(
     player: PlayerEntity,
     cardName: "sha" | "shan" | "tao",
     prompt: string,
-    ignoreArmor = false, respondTo:CardEntity[] = []
-  ): Promise<{ responded: boolean; card?: CardEntity; rawCards?: CardEntity[] }> {
-    // 1. Bagua Zhen (八卦阵) or Wolong Bazhen (八阵) for Shan
-    const hasBazhen = this.hasSkill(player, "bazhen") && !player.getCards("e").some((e) => e.subtype === "equip2");
-    if (cardName === "shan" && !ignoreArmor && (this.hasSkill(player, "equip_bagua") || hasBazhen)) {
-      const useBagua = await this.askBool(player, "是否发动【八卦阵】进行判定？", "equip_bagua");
-      if (useBagua) {
-        this.emitSkillTrigger(player, "equip_bagua");
-        const jRes = await this.judge(player, "bagua", (c) => isRedSuit(c.suit));
-        if (jRes.success) {
-          return { responded: true };
+    ignoreArmor = false, respondTo: CardEntity[] = [], source?: PlayerEntity,
+  ): Promise<CardResponse> {
+    if (!player.alive || this._gameOver) return { responded: false };
+    const bazhen = this.hasSkill(player, "bazhen") && !player.getCards("e").some(e => e.subtype === "equip2");
+    if (cardName === "shan" && !ignoreArmor && (this.hasSkill(player, "equip_bagua") || bazhen)) {
+      const skillId = bazhen ? "bazhen" : "equip_bagua";
+      if (await this.askBool(player, `是否发动【${bazhen ? "八阵" : "八卦阵"}】进行判定？`, skillId)) {
+        this.emitSkillTrigger(player, skillId);
+        const result = await this.judge(player, "bagua", c => c.color === "red");
+        if (result.success && player.alive && !this._gameOver) {
+          const play: CardPlay = {card: this.virtualCard("shan"), rawCards: []};
+          await this.finishResponse(player, play, "respond", undefined, respondTo, source);
+          return { responded: true, ...play };
         }
       }
     }
 
-    // 2. Lord skills: Hujia (护驾) / Jijiang (激将)
-    if (cardName === "shan" && this.hasSkill(player, "hujia") && player.identity === "zhu") {
-      const weiAllies = this.alivePlayers.filter((p) => p !== player && p.group === "wei");
-      if (weiAllies.length > 0) {
-        const useHujia = await this.askBool(player, "是否发动主公技【护驾】？", "hujia");
-        if (useHujia) {
-          this.emitSkillTrigger(player, "hujia");
-          for (const ally of weiAllies) {
-            if (ally.isAI && this.ai.getAttitude(ally, player, this) <= 0) continue;
-            const allyResp = await this.askChooseToRespond(
-              ally,
-              "shan",
-              `【护驾】是否为主公 ${player.nickname} 打出一张【闪】？`
-            );
-            if (allyResp.responded) return allyResp;
-          }
+    if (cardName === "shan" && this.hasSkill(player, "hujia") &&
+        this.alivePlayers.some(p => p !== player && p.group === "wei") &&
+        await this.askBool(player, "是否发动主公技【护驾】？", "hujia")) {
+      this.emitSkillTrigger(player, "hujia");
+      for (const ally of this.clockwiseAliveFrom(player)) {
+        if (ally === player || ally.group !== "wei" || (ally.isAI && this.ai.getAttitude(ally, player, this) <= 0)) continue;
+        const provided = await this.askChooseToRespond(ally, "shan", `【护驾】是否为主公 ${player.nickname} 打出一张【闪】？`);
+        if (provided.responded) {
+          await this.onResponded(player, provided.card ?? this.virtualCard("shan"), "hujia");
+          return provided;
         }
       }
     }
 
-    if (cardName === "sha" && this.hasSkill(player,"jijiang") &&
-        this.alivePlayers.some((p) => p !== player && p.group === "shu") &&
+    if (cardName === "sha" && this.hasSkill(player, "jijiang") &&
+        this.alivePlayers.some(p => p !== player && p.group === "shu") &&
         await this.askBool(player, "是否发动主公技【激将】，请蜀势力角色代为出杀？", "jijiang")) {
       const provided = await this.askShuForSha(player);
       if (provided) return provided;
     }
 
-    // 3. Direct hand cards + ViewAs skills (武圣, 倾国, 龙胆, 丈八蛇矛, 急救)
-    const directCards = player.cardsForPlay().filter((c) => this.effectiveCard(player,c)?.name === cardName);
-    const viewAsSkills = this.skills.getViewAsSkills(player, "chooseToRespond", cardName, this);
-    if (cardName === "tao") {
-      for (const s of this.skills.getViewAsSkills(player, "chooseToUse", "tao", this)) {
-        if (!viewAsSkills.includes(s)) viewAsSkills.push(s);
-      }
-    }
-
-    if (directCards.length === 0 && viewAsSkills.length === 0) {
-      return { responded: false };
-    }
-
-    const res = await this.requestPlayerChoice(player, {
-      kind: "chooseToRespond",
-      prompt,
-      forced: false,
-      candidateCardIds: directCards.map((c) => c.cardId),
-      selectCardRange: [0, 1],
-      candidateSkills: viewAsSkills.map((s) => s.id),
-    });
-
-    if (!res.confirmed) {
-      return { responded: false };
-    }
-
-    if (res.skill) {
-      const skillDef = viewAsSkills.find((s) => s.id === res.skill);
-      if (skillDef) {
-        const min = skillDef.selectCard?.[0] ?? 1;
-        const cands = player
-          .cardsForPlay(true)
-          .filter((c) => !skillDef.filterCard || skillDef.filterCard(c, player, this));
-        if (cands.length >= min) {
-          const picked = await this.askChooseCard(
-            player,
-            cands,
-            [min, min],
-            `【${skillDef.name}】请选择 ${min} 张牌当作【${getCardZhName(cardName)}】`,
-            false
-          );
-          if (picked.length === min) {
-            this.emitSkillTrigger(player, skillDef.id);
-            await this.discard(player, picked);
-            const virtualCard = new CardEntity({
-              cardId: `virtual_${skillDef.id}_${Date.now()}`,
-              name: cardName,
-              suit: picked.length === 1 ? picked[0]!.suit : "none",
-              number: picked.length === 1 ? picked[0]!.number : 0,
-              type: "basic",
-            });
-            this.rememberPlayed(player,virtualCard);
-            await this.onResponded(player, cardName);
-            return { responded: true, card: virtualCard, rawCards: [] };
-          }
-        }
-      }
-      return { responded: false };
-    }
-
-    const chosenId = res.cardIds?.[0];
-    const chosenCard = directCards.find((c) => c.cardId === chosenId);
-    if (!chosenCard) return { responded: false };
-
-    const effective = this.effectiveCard(player,chosenCard)!;
-    this.rememberPlayed(player,effective);
-    await this.discard(player,[chosenCard]);
-    await this.yingbian(player,effective,respondTo);
-    await this.onResponded(player,cardName);
-    return { responded:true, card:effective, rawCards:[] };
+    const mode = cardName === "tao" ? "chooseToUse" : "chooseToRespond";
+    const play = await this.selectCardPlay(player, [cardName], mode, prompt);
+    if (!play) return { responded: false };
+    await this.finishResponse(player, play, mode === "chooseToUse" ? "useCard" : "respond", undefined, respondTo, source);
+    return { responded: true, card: play.card, rawCards: play.rawCards };
   }
 
-  private async onResponded(player: PlayerEntity, name:string): Promise<void> {
-    if (name === "shan" && player.alive && !this._gameOver) {
-      const evt = this.ctx.createEvent("useShan",false);
-      evt.player = player;
-      await this.skills.runTriggers("useShan",evt,this);
-    }
+  private async onResponded(player: PlayerEntity, card: CardEntity, skill?: string): Promise<void> {
+    if (!player.alive || this._gameOver) return;
+    const evt = this.ctx.createEvent("useShan", false);
+    evt.player = player;
+    evt.card = card;
+    evt.skill = skill;
+    await this.skills.runTriggers("useShan", evt, this);
   }
 
   private async requestPlayerChoice(
@@ -2209,12 +2283,12 @@ export class IdentityMatch implements MatchEngineApi {
     return Boolean(event?.ignoreArmor);
   }
 
-  canTarget(card: CardEntity, player: PlayerEntity, target: PlayerEntity): boolean {
+  canTarget(card: CardEntity, player: PlayerEntity, target: PlayerEntity, ignoreDistance = false): boolean {
     if (!target.alive || (card.name === "sha" && player === target)) return false;
     if (!this.skills.checkTargetEnabled(card, player, target, this)) {
       return false;
     }
-    if (this.skills.checkTargetInRangeOverride(card, player, target, this)) {
+    if (ignoreDistance || this.skills.checkTargetInRangeOverride(card, player, target, this)) {
       return true;
     }
     if (card.name === "sha") {
@@ -2319,7 +2393,7 @@ export class IdentityMatch implements MatchEngineApi {
   async inspectHandForGongxin(player:PlayerEntity, target:PlayerEntity): Promise<void> {
     const hand = target.getCards("h");
     if (!hand.length) return;
-    const hearts = hand.filter(c=>c.suit === "heart");
+    const hearts = hand.filter(c => this.getCardSuit(c, target) === "heart");
     const res = await this.requestPlayerChoice(player,{
       kind:"chooseCard",prompt:hearts.length ? "【攻心】查看手牌，可选择一张红桃牌" : "【攻心】已查看手牌，没有红桃牌",
       forced:false,candidateCards:hand.map(c=>c.toSnapshot()),candidateCardIds:hearts.map(c=>c.cardId),
@@ -2332,6 +2406,19 @@ export class IdentityMatch implements MatchEngineApi {
       this.putOnDrawPileTop([chosen]); this.log(`${player.nickname} 发动【攻心】，将${target.nickname}的【${getCardZhName(chosen.name)}】置于牌堆顶`);
       await this.fireLoseHandTrigger(target); this.notifyState();
     } else if (action === "弃置") await this.discard(target,[chosen]);
+  }
+
+  async addExpansion(player: PlayerEntity, key: string, cards: CardEntity[]): Promise<void> {
+    if (!player.alive || this._gameOver) return;
+    const lostHand = cards.some(c => c.parentNode === player.node.handcards1);
+    const lostEquip = cards.filter(c => c.parentNode === player.node.equips);
+    for (const card of cards) {
+      card.expansionKey = key;
+      player.node.expansions.appendChild(card);
+    }
+    if (lostHand) await this.fireLoseHandTrigger(player);
+    if (lostEquip.length) await this.fireLoseEquipTrigger(player, lostEquip);
+    this.notifyState();
   }
 
   peekDrawPile(count: number): CardEntity[] {
@@ -2480,6 +2567,7 @@ export class IdentityMatch implements MatchEngineApi {
     let equipsCount = 0;
     let judgesCount = 0;
     let storedCount = 0;
+    let expansionCount = 0;
     for (const p of this.players) {
       const h = p.getCards("h");
       const e = p.getCards("e");
@@ -2491,6 +2579,7 @@ export class IdentityMatch implements MatchEngineApi {
       record(e);
       record(j);
       const cargo=p.storedCards(); storedCount+=cargo.length; record(cargo);
+      const expansions = p.getExpansionCards(); expansionCount += expansions.length; record(expansions);
     }
 
     const missingIds: string[] = [];
@@ -2517,6 +2606,7 @@ export class IdentityMatch implements MatchEngineApi {
         equips: equipsCount,
         judges: judgesCount,
         stored: storedCount,
+        expansions: expansionCount,
       },
     };
   }

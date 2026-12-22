@@ -31,8 +31,8 @@ export const LIN_SKILLS: SkillDefinition[] = [
   {
     id: "xingshang",
     name: "行殇",
-    description: "当其他角色死亡时，你可以获得其所有牌。",
-    trigger: { global: "dieBefore" },
+    description: "当其他角色死亡时，你可以获得其所有手牌及装备。",
+    trigger: { global: "dieCleanup" },
     filter: (_match, event, player) =>
       Boolean(event.target && event.target !== player && event.target.getCards("he").length > 0),
     content: async (match, event, player) => {
@@ -64,22 +64,16 @@ export const LIN_SKILLS: SkillDefinition[] = [
     id: "songwei",
     name: "颂威",
     zhuSkill: true,
-    description: "主公技，其他魏势力角色判定牌为黑色时可令你摸一张牌。",
+    description: "主公技，其他魏势力角色判定为黑色时，其可令你摸一张牌。",
     trigger: { global: "judgeAfter" },
-    filter: (_match, event, player) => {
-      const actor = event.player;
-      const card = event.judgeCard as { suit?: string } | undefined;
-      return Boolean(
-        player.identity === "zhu" &&
-          actor &&
-          actor !== player &&
-          actor.group === "wei" &&
-          card &&
-          (card.suit === "spade" || card.suit === "club")
-      );
-    },
-    content: async (match, _event, player) => {
-      await match.draw(player, 1);
+    direct: true,
+    filter: (_match, event, player) => event.player !== player && event.player?.group === "wei" &&
+      (event.judgeSuit === "spade" || event.judgeSuit === "club"),
+    content: async (match, event, player) => {
+      if (event.player && await match.askBool(event.player, `【颂威】是否让主公 ${player.nickname} 摸一张牌？`)) {
+        match.emitSkillTrigger(player,"songwei",[event.player]);
+        await match.draw(player,1);
+      }
     },
   },
   {
@@ -205,7 +199,8 @@ export const LIN_SKILLS: SkillDefinition[] = [
     enable: ["phaseUse", "chooseToUse"],
     viewAs: { name: "jiu" },
     selectCard: [1, 1],
-    filterCard: (card, player) => player.getCards("h").includes(card) && card.suit === "spade",
+    position: "hs",
+    filterCard: (card) => card.suit === "spade",
   },
   {
     id: "roulin",
@@ -224,15 +219,18 @@ export const LIN_SKILLS: SkillDefinition[] = [
     description: "锁定技，结束阶段，若你不是体力值最小的角色，你失去1点体力或减1点体力上限。",
     forced: true,
     trigger: { player: "phaseJieshuBegin" },
-    filter: (match, _event, player) => match.alivePlayers.some((p) => p !== player && p.hp < player.hp),
+    filter: (match, _event, player) => match.alivePlayers.some(p => p !== player && p.hp < player.hp),
     content: async (match, _event, player) => {
-      await match.loseHp(player, 1);
+      const choices = player.maxHp > 1 ? ["失去1点体力","减1点体力上限"] : ["失去1点体力"];
+      if (await match.askChooseControl(player, choices, "【崩坏】请选择一项") === choices[1] && choices.length > 1) {
+        await match.changeMaxHp(player,-1);
+      } else await match.loseHp(player,1);
     },
   },
   {
     id: "wansha",
     name: "完杀",
-    description: "锁定技，你的回合内，只有濒死角色自己可以使用【桃】。",
+    description: "锁定技，你的回合内，除你与濒死角色外，其他角色不能使用【桃】。",
     forced: true,
   },
   {
@@ -247,8 +245,10 @@ export const LIN_SKILLS: SkillDefinition[] = [
       match.incrementSkillUsage(player, "luanwu");
       for (const other of match.alivePlayers.filter((p) => p !== player)) {
         if (!other.alive || match.gameOver) continue;
-        const resp = await match.askChooseToRespond(other, "sha", "【乱武】请打出一张【杀】，否则失去1点体力");
-        if (!resp.responded) {
+        const living = match.alivePlayers.filter(target => target !== other);
+        const shortest = Math.min(...living.map(target => match.getDistance(other, target)));
+        const nearest = living.filter(target => match.getDistance(other, target) === shortest);
+        if (!await match.askUseSha(other, nearest, "【乱武】对距离最近的一名角色使用【杀】，否则失去1点体力")) {
           await match.loseHp(other, 1);
         }
       }

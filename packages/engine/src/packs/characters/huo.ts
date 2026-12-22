@@ -97,17 +97,19 @@ export const HUO_SKILLS: SkillDefinition[] = [
     description: "出牌阶段，你可以将一张红色手牌当【火攻】使用。",
     enable: ["phaseUse"],
     viewAs: { name: "huogong" },
+    position: "hs",
     selectCard: [1, 1],
-    filterCard: (card, player) => player.getCards("h").includes(card) && isRedSuit(card.suit),
+    filterCard: (card) => isRedSuit(card.suit),
   },
   {
     id: "kanpo",
     name: "看破",
     description: "你可以将一张黑色手牌当【无懈可击】使用。",
-    enable: ["chooseToRespond"],
+    enable: ["chooseToUse"],
     viewAs: { name: "wuxie" },
+    position: "hs",
     selectCard: [1, 1],
-    filterCard: (card, player) => player.getCards("h").includes(card) && isBlackSuit(card.suit),
+    filterCard: (card) => isBlackSuit(card.suit),
   },
   {
     id: "lianhuan",
@@ -116,7 +118,8 @@ export const HUO_SKILLS: SkillDefinition[] = [
     enable: ["phaseUse"],
     viewAs: { name: "tiesuo" },
     selectCard: [1, 1],
-    filterCard: (card, player) => player.getCards("h").includes(card) && card.suit === "club",
+    position: "hs",
+    filterCard: (card) => card.suit === "club",
   },
   {
     id: "niepan",
@@ -217,8 +220,9 @@ export const HUO_SKILLS: SkillDefinition[] = [
     content: async (match, event, player) => {
       event.cancel();
       const res = await match.judge(player, "shuangxiong", () => true);
+      if (!res.card) return;
       await match.gain(player, [res.card], null);
-      match.setTurnFlag(player, "shuangxiongRed", isRedSuit(res.card.suit));
+      match.setTurnFlag(player, "shuangxiongRed", isRedSuit(res.suit));
     },
     enable: ["phaseUse"],
     viewAs: { name: "juedou" },

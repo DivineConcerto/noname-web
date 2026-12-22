@@ -714,8 +714,6 @@ export function renderBattlefieldView(
           choiceId: pendingChoice.choiceId,
           confirmed: true,
           skill: sid,
-          ...(selectedCardIds.size > 0 ? { cardIds: Array.from(selectedCardIds) } : {}),
-          ...(selectedTargetIds.size > 0 ? { targetIds: Array.from(selectedTargetIds) } : {}),
         });
     }
     enableBox.appendChild(btn);

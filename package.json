@@ -15,7 +15,9 @@
     "audit:parity": "node scripts/parity-audit.mjs",
     "bench:projection": "node scripts/bench-projection.mjs",
     "test:soak": "node scripts/soak.mjs",
-    "catalog:check": "node scripts/sync-catalog.mjs --check"
+    "catalog:check": "node scripts/sync-catalog.mjs --check",
+    "audit:skills": "node scripts/audit-skills.mjs",
+    "bench:online": "node scripts/bench-online.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

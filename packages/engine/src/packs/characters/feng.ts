@@ -81,10 +81,10 @@ export const FENG_SKILLS: SkillDefinition[] = [
     trigger: { target: "damageBefore" },
     filter: (match, _event, player) =>
       match.alivePlayers.length > 1 &&
-      player.getCards("h").some((c) => c.suit === "heart" || c.suit === "spade"),
+      player.getCards("h").some((c) => match.getCardSuit(c, player) === "heart"),
     content: async (match, event, player) => {
-      const hearts = player.getCards("h").filter((c) => c.suit === "heart" || c.suit === "spade");
-      const chosen = await match.askChooseCard(player, hearts, [1, 1], "【天香】弃置一张红桃（或黑桃红颜）手牌转移伤害", false);
+      const hearts = player.getCards("h").filter((c) => match.getCardSuit(c, player) === "heart");
+      const chosen = await match.askChooseCard(player, hearts, [1, 1], "【天香】弃置一张红桃手牌转移伤害", false);
       if (chosen.length !== 1) return;
       const others = match.alivePlayers.filter((p) => p !== player);
       const targets = await match.askChooseTarget(player, others, [1, 1], "【天香】选择转移伤害的目标", false);
@@ -93,7 +93,8 @@ export const FENG_SKILLS: SkillDefinition[] = [
       const dmgNum = Number(event.num ?? 1);
       event.cancel();
       const t = targets[0]!;
-      await match.damage(t, dmgNum, event.source ?? null);
+      await match.damage(t, dmgNum, event.source ?? null, event.nature as import("@noname/protocol").CardNature,
+        event.card instanceof CardEntity ? event.card : null, {notLink: Boolean(event.notLink)});
       if (t.alive) {
         const lost = Math.max(0, t.maxHp - t.hp);
         if (lost > 0) await match.draw(t, lost);
@@ -103,21 +104,27 @@ export const FENG_SKILLS: SkillDefinition[] = [
   {
     id: "hongyan",
     name: "红颜",
-    description: "锁定技，你的黑桃牌视为红桃牌。",
+    description: "锁定技，你的黑桃牌和你的黑桃判定视为红桃。",
     forced: true,
+    mod: { cardSuit: (_card, suit) => suit === "spade" ? "heart" : suit },
   },
   {
     id: "buqu",
     name: "不屈",
-    description: "锁定技，当你处于濒死状态时，你可以翻开牌堆顶牌，若点数不同则回复至1体力。",
+    description: "锁定技，濒死向你求桃时亮出牌堆顶牌，若与已有创的点数不同则置为创并回复至1点体力，否则弃置；有创时手牌上限等于创数。",
     forced: true,
-    trigger: { target: "damageAfter" },
-    filter: (_match, _event, player) => player.alive && player.hp <= 1 && player.hp < player.maxHp,
+    trigger: { target: "dyingSelfBefore" },
+    mod: { maxHandcard: (player, current) => player.getExpansionCards("buqu").length || current },
     content: async (match, _event, player) => {
-      const res = await match.judge(player, "buqu", (c) => c.number % 2 === 1);
-      if (res.success && player.hp < player.maxHp) {
-        await match.recover(player, 1, player);
+      const [card] = match.peekDrawPile(1);
+      if (!card) return;
+      if (player.getExpansionCards("buqu").some(c => c.number === card.number)) {
+        await match.discard(player, [card]);
+        return;
       }
+      await match.addExpansion(player, "buqu", [card]);
+      match.log(`${player.nickname} 的【不屈】亮出点数 ${card.number}，置为「创」`);
+      await match.recover(player, 1 - player.hp, player);
     },
   },
   {
@@ -154,7 +161,28 @@ export const FENG_SKILLS: SkillDefinition[] = [
     id: "huangtian",
     name: "黄天",
     zhuSkill: true,
-    description: "主公技，群势力角色出牌阶段限一次可将一张【闪】或【闪电】交给你。",
+    description: "主公技，其他群势力角色出牌阶段可交给你一张【闪】或【闪电】；每个出牌阶段限收一次。",
+    grantToOthers: ["huangtian_give"],
+  },
+  {
+    id: "huangtian_give",
+    name: "黄天·献牌",
+    description: "将一张【闪】或【闪电】交给拥有「黄天」的主公，出牌阶段限一次。",
+    enable: ["phaseUse"],
+    usable: 1,
+    canActivate: (match, player) => player.group === "qun" && player.getCards("h").some(c => ["shan", "shandian"].includes(c.name)) &&
+      match.alivePlayers.some(target => target !== player && match.hasSkill(target, "huangtian") && !match.getTurnFlag(target, "huangtianReceived")),
+    activate: async (match, player) => {
+      const lord = match.alivePlayers.find(target => target !== player && match.hasSkill(target, "huangtian") && !match.getTurnFlag(target, "huangtianReceived"));
+      if (!lord || player.group !== "qun") return;
+      const given = await match.askChooseCard(player, player.getCards("h").filter(c => ["shan", "shandian"].includes(c.name)),
+        [1, 1], "【黄天】给主公一张【闪】或【闪电】", false);
+      if (!given.length) return;
+      match.incrementSkillUsage(player, "huangtian_give");
+      match.setTurnFlag(lord, "huangtianReceived", true);
+      match.emitSkillTrigger(lord, "huangtian", [player]);
+      await match.gain(lord, given, player);
+    },
   },
   {
     id: "guhuo",

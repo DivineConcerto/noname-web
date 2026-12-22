@@ -471,10 +471,16 @@ export const SHEN_SKILLS: SkillDefinition[] = [
   {
     id: "zhiti",
     name: "止啼",
-    description: "锁定技，你攻击范围内已受伤的角色手牌上限-1。",
+    description: "锁定技，你攻击范围内其他已受伤角色手牌上限-1。",
     forced: true,
+    grantToOthers: ["zhiti_in_range"],
+  },
+  {
+    id: "zhiti_in_range",
+    name: "止啼·手牌上限",
     mod: {
-      maxHandcard: (player, current) => current,
+      maxHandcard: (player,current,match) => player.hp < player.maxHp ? current -
+        match.alivePlayers.filter(other => other !== player && match.hasSkill(other,"zhiti") && match.inRange(other,player)).length : current,
     },
   },
 

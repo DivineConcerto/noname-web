@@ -290,8 +290,8 @@ export const STANDARD_EQUIP_SKILLS: SkillDefinition[] = [
     equipSubtype: "equip1",
     enable: ["phaseUse", "chooseToUse", "chooseToRespond"],
     viewAs: { name: "sha" },
+    position: "hs",
     selectCard: [2, 2],
-    filterCard: (card, player) => player.getCards("h").includes(card),
   },
   {
     id: "equip_guanshi",
@@ -410,7 +410,7 @@ export const STANDARD_EQUIP_SKILLS: SkillDefinition[] = [
       const card = event.card as CardEntity | undefined;
       if (!card || card.name !== "sha") return false;
       if (match.isArmorIgnored(player, event)) return false;
-      return card.suit === "spade" || card.suit === "club";
+      return card.color === "black";
     },
     content: (match, event, player) => {
       event.cancel();

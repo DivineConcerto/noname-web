@@ -10,6 +10,7 @@ import { RoomError, type RoomManager } from "./room-manager.js";
 
 export class WsHub {
   private readonly socketsByUser = new Map<string, Set<WebSocket>>();
+  private readonly responsive = new WeakSet<WebSocket>();
 
   addSocket(userId: string, socket: WebSocket): void {
     let set = this.socketsByUser.get(userId);
@@ -18,6 +19,8 @@ export class WsHub {
       this.socketsByUser.set(userId, set);
     }
     set.add(socket);
+    this.responsive.add(socket);
+    socket.on("pong", () => { this.responsive.add(socket); });
   }
 
   removeSocket(userId: string, socket: WebSocket): boolean {
@@ -31,31 +34,44 @@ export class WsHub {
     return false;
   }
 
-  sendToSocket(socket: WebSocket, msg: ServerToClientMessage): void {
-    if (socket.readyState === socket.OPEN) {
-      socket.send(JSON.stringify(msg));
+  private send(socket: WebSocket, raw: string): void {
+    if (socket.readyState !== socket.OPEN) return;
+    // Never let an abandoned reader accumulate a copy of every full snapshot.
+    // Reconnect uses the authoritative snapshot and pending private choice.
+    if (socket.bufferedAmount > 2 * 1024 * 1024) {
+      socket.terminate();
+      return;
     }
+    socket.send(raw);
+  }
+
+  heartbeat(): void {
+    for (const sockets of this.socketsByUser.values()) {
+      for (const socket of sockets) {
+        if (socket.readyState !== socket.OPEN) continue;
+        if (!this.responsive.delete(socket)) socket.terminate();
+        else socket.ping();
+      }
+    }
+  }
+
+  sendToSocket(socket: WebSocket, msg: ServerToClientMessage): void {
+    this.send(socket, JSON.stringify(msg));
   }
 
   sendToUser(userId: string, msg: ServerToClientMessage): void {
     const set = this.socketsByUser.get(userId);
     if (!set) return;
     const raw = JSON.stringify(msg);
-    for (const ws of set) {
-      if (ws.readyState === ws.OPEN) {
-        ws.send(raw);
-      }
-    }
+    for (const ws of set) this.send(ws, raw);
   }
 
-  broadcastAll(msg: ServerToClientMessage): void {
-    const raw = JSON.stringify(msg);
-    for (const set of this.socketsByUser.values()) {
-      for (const ws of set) {
-        if (ws.readyState === ws.OPEN) {
-          ws.send(raw);
-        }
-      }
+  broadcastMatching(message: () => ServerToClientMessage, include: (userId: string) => boolean): void {
+    let raw: string | undefined;
+    for (const [userId, sockets] of this.socketsByUser) {
+      if (!include(userId)) continue;
+      raw ??= JSON.stringify(message());
+      for (const ws of sockets) this.send(ws, raw);
     }
   }
 
@@ -64,11 +80,7 @@ export class WsHub {
     for (const userId of userIds) {
       const set = this.socketsByUser.get(userId);
       if (!set) continue;
-      for (const ws of set) {
-        if (ws.readyState === ws.OPEN) {
-          ws.send(raw);
-        }
-      }
+      for (const ws of set) this.send(ws, raw);
     }
   }
 }
@@ -77,14 +89,9 @@ export function registerWsRoute(
   app: FastifyInstance,
   authService: AuthService,
   roomManager: RoomManager,
-  hub: WsHub
+  hub: WsHub,
+  broadcastLobby: () => void,
 ): void {
-  const broadcastLobby = (): void => {
-    hub.broadcastAll({
-      type: "lobby:list",
-      payload: { rooms: roomManager.listRooms() },
-    });
-  };
 
   app.get("/ws", { websocket: true }, (socket, req) => {
     const query = req.query as { token?: string };
@@ -121,7 +128,7 @@ export function registerWsRoute(
       },
     });
 
-    hub.sendToSocket(socket, {
+    if (!activeRoom) hub.sendToSocket(socket, {
       type: "lobby:list",
       payload: { rooms: roomManager.listRooms() },
     });

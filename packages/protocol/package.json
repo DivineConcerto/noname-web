@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./room-defaults": {
+      "types": "./dist/room-defaults.d.ts",
+      "import": "./dist/room-defaults.js"
     }
   },
   "scripts": {

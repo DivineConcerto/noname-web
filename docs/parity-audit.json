@@ -2,11 +2,11 @@
   "method": "Exact IDs; static upstream literal definitions only. Skill IDs ignore underscores, order and duplicates. Matching names/metadata do not prove runtime behavior. Nonliteral or absent upstream entries are unverified.",
   "totals": {
     "characterDefinitions": 272,
-    "registeredSkills": 503,
+    "registeredSkills": 508,
     "staticReferenceCharactersIndexed": 2587,
     "matchedById": 263,
     "basicFieldsMatch": 263,
-    "normalizedSkillListMatch": 114
+    "normalizedSkillListMatch": 115
   },
   "decks": {
     "standard": {
@@ -372,7 +372,7 @@
       "id": "zhaoyun",
       "found": true,
       "basicFieldsMatch": true,
-      "normalizedSkillListMatch": false,
+      "normalizedSkillListMatch": true,
       "local": {
         "hp": 4,
         "maxHp": 4,
@@ -381,8 +381,7 @@
         "isZhugong": false,
         "hujia": 0,
         "skills": [
-          "longdan",
-          "longdan_shan"
+          "longdan"
         ]
       },
       "reference": {
