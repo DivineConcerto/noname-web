@@ -1,0 +1,1169 @@
+/* ==================== AUTHENTIC 1:1 十周年UI + 手杀ui STYLESHEET ==================== */
+/* Grounded directly in /workspace/refs/noname-for-dummies/extension/十周年UI & 手杀ui */
+
+@font-face {
+  font-family: "yuanli";
+  src: url("/assets/beautify/font/yuanli.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "shousha";
+  src: url("/assets/beautify/font/shousha.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "HYZLSJ";
+  src: url("/assets/beautify/font/HYZLSJ.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "xingkai";
+  src: url("/assets/beautify/font/xingkai.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "huangcao";
+  src: url("/assets/beautify/font/huangcao.ttf") format("truetype");
+  font-display: swap;
+}
+
+html.in-battlefield,
+body.in-battlefield,
+body.in-battlefield #app {
+  overflow: hidden !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+}
+
+.battlefield-wrap {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  padding: 0;
+  gap: 0;
+  height: calc(100vh - 46px);
+  max-height: calc(100vh - 46px);
+  overflow: hidden;
+  user-select: none;
+  background: #2b2119;
+}
+
+/* Crisp, vivid Ten-Year UI Three Kingdoms battlefield backdrop (no muddy dark veil) */
+.battlefield-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/assets/beautify/image/background/ol_bg.jpg") center / cover no-repeat;
+  background-image: var(--battlefield-bg, url("/assets/beautify/image/background/ol_bg.jpg"));
+  filter: brightness(1.12) contrast(1.04) saturate(1.08);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Very light vignette only (never an opaque fill) for card/text readability */
+.battlefield-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.22) 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ==================== #arena (十周年UI decadeLayout.css) ==================== */
+/* Override legacy styles.css #arena dark radial fill/border/padding so the backdrop shows edge-to-edge */
+#arena,
+#arena.decadeUI {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  display: block;
+  overflow: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#arena.decadeUI::-webkit-scrollbar {
+  display: none;
+}
+
+/* Spine WebGL skeletal animation overlay (idle-free, pointer-events: none) */
+.ty-spine-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 45;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* ==================== TOP 手杀ui HUD (lbtn/main.css) ==================== */
+.ss-top-left {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ss-pile-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 8px;
+  background: url("/assets/beautify/extension/%E6%89%8B%E6%9D%80ui/lbtn/images/count.png") center / 100% 100% no-repeat;
+  color: #f6e2b3;
+  font-family: "shousha", "yuanli", sans-serif;
+  font-size: 14px;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+}
+
+.ss-pile-box img {
+  width: 22px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.ss-pile-box strong {
+  color: #ffd875;
+  font-size: 16px;
+  margin-left: 2px;
+}
+
+.ss-identity-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  background: rgba(24, 16, 12, 0.72);
+  border: 1px solid rgba(212, 168, 83, 0.55);
+  border-radius: 17px;
+  color: #f5dfb0;
+  font-family: "shousha", sans-serif;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.ss-identity-pill img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.ss-top-right {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ss-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  background: url("/assets/beautify/extension/%E6%89%8B%E6%9D%80ui/lbtn/images/btn.png") center / 100% 100% no-repeat;
+  color: #f6e2b3;
+  font-family: "shousha", "yuanli", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.15s;
+}
+.ss-hud-btn:hover {
+  filter: brightness(1.18);
+  transform: translateY(-1px);
+}
+.ss-hud-btn.danger {
+  color: #ffb8b8;
+}
+
+/* ==================== CENTER PLAY ZONE & RECENT CARDS ==================== */
+.ty-center-zone {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.ty-phase-banner {
+  height: 32px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+}
+
+.ty-recent-cards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: -12px;
+  min-height: 128px;
+}
+
+/* ==================== AUTHENTIC 十周年UI PLAYER FRAME (player.css) ==================== */
+.ty-seats-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.player.ty-seat {
+  position: absolute;
+  width: 128px;
+  height: 186px;
+  border-radius: 8px;
+  background-image: linear-gradient(rgb(53, 38, 32), rgb(36, 26, 22));
+  box-shadow: 0px -1px 2px #000, 0px 3px 10px rgba(0, 0, 0, 0.85);
+  pointer-events: auto;
+  transition: transform 0.2s, opacity 0.25s;
+  z-index: 10;
+}
+
+/* Real 十周年UI 9-slice outer glows (glow_blue / glow_orange / glow_red) */
+.player.ty-seat::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: -15px;
+  width: calc(100% + 30px);
+  height: calc(100% + 30px);
+  border-width: 15px;
+  border-style: solid;
+  border-color: transparent;
+  border-image-source: url("/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/assets/image/glow_blue.png");
+  border-image-slice: 42 46 32 46 fill;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s linear;
+  z-index: 1;
+}
+
+.player.ty-seat.selectable-target::before {
+  border-image-source: url("/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/assets/image/glow_blue.png");
+  opacity: 1;
+  cursor: pointer;
+}
+
+.player.ty-seat.current-turn::before,
+.player.ty-seat.selected-target::before {
+  border-image-source: url("/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/assets/image/glow_orange.png");
+  opacity: 1;
+}
+
+.player.ty-seat.is-jiu-active::after {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: -15px;
+  width: calc(100% + 30px);
+  height: calc(100% + 30px);
+  border-width: 15px;
+  border-style: solid;
+  border-color: transparent;
+  border-image-source: url("/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/assets/image/glow_red.png");
+  border-image-slice: 42 46 32 46 fill;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0.95;
+  z-index: 1;
+}
+
+.player.ty-seat.selectable-target {
+  cursor: pointer;
+}
+.player.ty-seat.selected-target {
+  transform: scale(1.04);
+  z-index: 22;
+}
+.player.ty-seat.dead {
+  filter: grayscale(88%) brightness(0.65);
+}
+
+/* Portrait fills the right 82% beside the left camp bar (exact player.css geometry) */
+.player.ty-seat > .avatar-wrap {
+  position: absolute;
+  left: 24px;
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #221915;
+  z-index: 2;
+}
+
+.player.ty-seat > .avatar-wrap > img.avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+/* Left-side vertical kingdom camp bar (exact player.css .camp-wrap) */
+.player.ty-seat > .camp-wrap {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 30px;
+  height: 136px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.player.ty-seat > .camp-wrap > .camp-back {
+  position: absolute;
+  inset: 4px 3px 6px 3px;
+  border-radius: 4px 0 0 6px;
+  background: linear-gradient(to bottom, rgb(120, 110, 95), rgb(90, 72, 58));
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.7);
+}
+.player.ty-seat > .camp-wrap[data-camp="wei"] > .camp-back {
+  background: linear-gradient(to bottom, rgb(45, 103, 153), rgb(32, 58, 92));
+}
+.player.ty-seat > .camp-wrap[data-camp="shu"] > .camp-back {
+  background: linear-gradient(to bottom, rgb(153, 28, 34), rgb(96, 20, 22));
+}
+.player.ty-seat > .camp-wrap[data-camp="wu"] > .camp-back {
+  background: linear-gradient(to bottom, rgb(29, 114, 29), rgb(22, 74, 28));
+}
+.player.ty-seat > .camp-wrap[data-camp="qun"] > .camp-back {
+  background: linear-gradient(to bottom, rgb(154, 148, 122), rgb(96, 86, 68));
+}
+.player.ty-seat > .camp-wrap[data-camp="shen"] > .camp-back {
+  background: linear-gradient(to bottom, rgb(198, 150, 42), rgb(118, 72, 14));
+}
+
+.player.ty-seat > .camp-wrap > img.camp-emblem {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  z-index: 3;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+}
+
+.player.ty-seat > .camp-wrap > .camp-char-name {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: "yuanli", "shousha", serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff3d6;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 3px #000;
+  z-index: 4;
+}
+
+.player.ty-seat[data-group="shen"] > .camp-wrap > .camp-char-name {
+  color: #ffe88f;
+  text-shadow: 0 0 6px rgba(255, 196, 0, 0.9), 0 1px 2px #000;
+}
+
+/* Player nickname ribbon at top of portrait */
+.player.ty-seat > .player-nick {
+  position: absolute;
+  top: 3px;
+  left: 28px;
+  right: 28px;
+  text-align: center;
+  font-size: 11px;
+  font-family: "shousha", sans-serif;
+  color: #f6e7c8;
+  background: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.65) 20%, rgba(0, 0, 0, 0.65) 80%, transparent);
+  padding: 1px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Identity badge (top-right corner, clickable to mark guess) */
+.player.ty-seat > .identity-box {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 9;
+}
+.player.ty-seat > .identity-box > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+}
+.player.ty-seat > .identity-box > .guess-pill {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  background: #231914;
+  border: 1px solid #d4a853;
+  color: #ffe194;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 4px;
+  line-height: 13px;
+}
+
+/* Dead identity stamp across portrait */
+.player.ty-seat > img.dead-stamp {
+  position: absolute;
+  top: 50%;
+  left: 55%;
+  transform: translate(-50%, -50%);
+  width: 82px;
+  height: auto;
+  z-index: 15;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
+}
+
+/* HP Magatamas column (bottom-left below camp bar, exact player.css .hp-wrap) */
+.player.ty-seat > .hp-wrap {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  width: 18px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 2px;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.hp-magatama {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 240, 200, 0.8);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+}
+.hp-magatama.hp-high {
+  background: radial-gradient(circle at 35% 30%, #a5ff7a, #2c9c2c 70%, #145214);
+}
+.hp-magatama.hp-mid {
+  background: radial-gradient(circle at 35% 30%, #ffe66d, #e09119 70%, #7a4406);
+}
+.hp-magatama.hp-low {
+  background: radial-gradient(circle at 35% 30%, #ff7a7a, #cc2222 70%, #630a0a);
+}
+.hp-magatama.hp-empty {
+  background: radial-gradient(circle at 35% 30%, #444, #1c1917);
+  border-color: rgba(150, 140, 130, 0.45);
+}
+.hp-text-badge {
+  font-family: "shousha", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffe28a;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* Hand Card Count badge using real 十周年UI card_count.png */
+.player.ty-seat > .card-count {
+  position: absolute;
+  right: -6px;
+  bottom: 46px;
+  width: 28px;
+  height: 30px;
+  background: url("/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/image/decoration/card_count.png") center / contain no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "shousha", "yuanli", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff6dc;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* Equip bars along bottom of portrait (warm translucent wood/gold strips like equip.css) */
+.player.ty-seat > .equips-box {
+  position: absolute;
+  left: 25px;
+  right: 3px;
+  bottom: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.equip-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1px 5px;
+  height: 16px;
+  border-radius: 3px;
+  background: linear-gradient(to right, rgba(40, 26, 18, 0.88), rgba(66, 46, 30, 0.78));
+  border: 1px solid rgba(212, 168, 83, 0.52);
+  font-size: 10.5px;
+  font-family: "shousha", sans-serif;
+  color: #f8e9c8;
+  text-shadow: 0 1px 1px #000;
+}
+
+/* Judge zone icons (lebu / bingliang / shandian) */
+.player.ty-seat > .judges-row {
+  position: absolute;
+  top: 24px;
+  right: -8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 9;
+}
+.player.ty-seat > .judges-row > img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+}
+
+/* Linked chain (tie_suo.png), TurnedOver (turn_over_mask.png), Jiu badge, Marks */
+.player.ty-seat > img.chain-img {
+  position: absolute;
+  left: -4px;
+  top: 41%;
+  width: calc(100% + 8px);
+  height: 24px;
+  object-fit: cover;
+  z-index: 11;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+}
+
+.player.ty-seat > .turnover-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: rgba(15, 22, 34, 0.58) url("/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/assets/image/turn_over_mask.png") center / cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "yuanli", "shousha", serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #e4efff;
+  text-shadow: 0 2px 6px #000;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.player.ty-seat > .jiu-pill {
+  position: absolute;
+  top: 22px;
+  left: 28px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff5c5c, #991111);
+  border: 1.5px solid #ffe08a;
+  color: #fff;
+  font-family: "yuanli", serif;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 11;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+.player.ty-seat > .marks-row {
+  position: absolute;
+  top: 50px;
+  left: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 92px;
+  z-index: 10;
+  pointer-events: none;
+}
+.mark-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: "shousha", sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fff7dc;
+  background: url("/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/assets/image/player_mark.png") center / 100% 100% no-repeat, linear-gradient(135deg, #9a6012, #5a2e06);
+  border: 1px solid rgba(255, 215, 112, 0.78);
+  text-shadow: 0 1px 2px #000;
+}
+
+/* ==================== SEAT POSITIONING (十周年UI nova / mobile layout) ==================== */
+/* Self (relPos = 0) ALWAYS pinned at bottom-left, exact decadeLayout.css! */
+#arena.decadeUI .player.ty-seat[data-rel-pos="0"] {
+  left: 22px;
+  bottom: 14px;
+  width: 138px;
+  height: 196px;
+  z-index: 25;
+}
+
+/* 2 Players */
+#arena.decadeUI[data-number="2"] .player.ty-seat[data-rel-pos="1"] { top: 44px; left: calc(50% - 64px); }
+
+/* 3 Players */
+#arena.decadeUI[data-number="3"] .player.ty-seat[data-rel-pos="1"] { top: 56px; right: 16%; }
+#arena.decadeUI[data-number="3"] .player.ty-seat[data-rel-pos="2"] { top: 56px; left: 16%; }
+
+/* 4 Players */
+#arena.decadeUI[data-number="4"] .player.ty-seat[data-rel-pos="1"] { top: 24%; right: 24px; }
+#arena.decadeUI[data-number="4"] .player.ty-seat[data-rel-pos="2"] { top: 44px; left: calc(50% - 64px); }
+#arena.decadeUI[data-number="4"] .player.ty-seat[data-rel-pos="3"] { top: 24%; left: 24px; }
+
+/* 5 Players (classic 十周年UI arch!) */
+#arena.decadeUI[data-number="5"] .player.ty-seat[data-rel-pos="1"] { top: 28%; right: 24px; }
+#arena.decadeUI[data-number="5"] .player.ty-seat[data-rel-pos="2"] { top: 46px; right: 23%; }
+#arena.decadeUI[data-number="5"] .player.ty-seat[data-rel-pos="3"] { top: 46px; left: 23%; }
+#arena.decadeUI[data-number="5"] .player.ty-seat[data-rel-pos="4"] { top: 28%; left: 24px; }
+
+/* 6 Players */
+#arena.decadeUI[data-number="6"] .player.ty-seat[data-rel-pos="1"] { top: 30%; right: 22px; }
+#arena.decadeUI[data-number="6"] .player.ty-seat[data-rel-pos="2"] { top: 46px; right: 18%; }
+#arena.decadeUI[data-number="6"] .player.ty-seat[data-rel-pos="3"] { top: 40px; left: calc(50% - 64px); }
+#arena.decadeUI[data-number="6"] .player.ty-seat[data-rel-pos="4"] { top: 46px; left: 18%; }
+#arena.decadeUI[data-number="6"] .player.ty-seat[data-rel-pos="5"] { top: 30%; left: 22px; }
+
+/* 7 Players */
+#arena.decadeUI[data-number="7"] .player.ty-seat[data-rel-pos="1"] { top: 34%; right: 22px; }
+#arena.decadeUI[data-number="7"] .player.ty-seat[data-rel-pos="2"] { top: 48px; right: 13%; }
+#arena.decadeUI[data-number="7"] .player.ty-seat[data-rel-pos="3"] { top: 42px; right: 34%; }
+#arena.decadeUI[data-number="7"] .player.ty-seat[data-rel-pos="4"] { top: 42px; left: 34%; }
+#arena.decadeUI[data-number="7"] .player.ty-seat[data-rel-pos="5"] { top: 48px; left: 13%; }
+#arena.decadeUI[data-number="7"] .player.ty-seat[data-rel-pos="6"] { top: 34%; left: 22px; }
+
+/* 8 Players */
+#arena.decadeUI[data-number="8"] .player.ty-seat[data-rel-pos="1"] { top: 35%; right: 22px; }
+#arena.decadeUI[data-number="8"] .player.ty-seat[data-rel-pos="2"] { top: 48px; right: 10%; }
+#arena.decadeUI[data-number="8"] .player.ty-seat[data-rel-pos="3"] { top: 40px; right: 27%; }
+#arena.decadeUI[data-number="8"] .player.ty-seat[data-rel-pos="4"] { top: 38px; left: calc(50% - 64px); }
+#arena.decadeUI[data-number="8"] .player.ty-seat[data-rel-pos="5"] { top: 40px; left: 27%; }
+#arena.decadeUI[data-number="8"] .player.ty-seat[data-rel-pos="6"] { top: 48px; left: 10%; }
+#arena.decadeUI[data-number="8"] .player.ty-seat[data-rel-pos="7"] { top: 35%; left: 22px; }
+
+/* ==================== FLOATING 手杀ui CONTROLS (confirm-bg-c.png) ==================== */
+.ss-controls-bar {
+  position: absolute;
+  left: 170px;
+  right: 24px;
+  bottom: 180px;
+  z-index: 28;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.ss-prompt-banner {
+  padding: 6px 22px;
+  border-radius: 18px;
+  border: 1px solid rgba(235, 192, 102, 0.72);
+  background: linear-gradient(180deg, rgba(46, 30, 18, 0.9), rgba(24, 15, 9, 0.93));
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 224, 148, 0.25);
+  color: #fff0c7;
+  font-family: "shousha", "yuanli", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-shadow: 0 1px 3px #000;
+}
+
+.ss-control-btns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.ss-ctrl-btn {
+  min-width: 112px;
+  height: 40px;
+  padding: 0 22px;
+  border: none;
+  background: url("/assets/beautify/extension/%E6%89%8B%E6%9D%80ui/lbtn/images/confirm-bg-c.png") center / 100% 100% no-repeat;
+  color: #fff2cc;
+  font-family: "HYZLSJ", "shousha", serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 3px #000, 0 0 4px #000;
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.15s;
+}
+.ss-ctrl-btn:hover {
+  filter: brightness(1.18);
+  transform: translateY(-1px);
+}
+.ss-ctrl-btn.cancel {
+  filter: hue-rotate(-14deg) saturate(0.72) brightness(0.92);
+}
+.ss-ctrl-btn.cancel:hover {
+  filter: hue-rotate(-14deg) saturate(0.85) brightness(1.08);
+}
+
+/* ==================== BOTTOM HAND TRAY + 手杀ui SKILL CONTROL ==================== */
+.ss-bottom-bar {
+  position: absolute;
+  left: 164px;
+  right: 14px;
+  bottom: 10px;
+  height: 160px;
+  z-index: 24;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+
+/* 手杀ui Skill Control (exact skill/main.css) */
+.skill-control {
+  width: 168px;
+  max-height: 152px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: auto;
+  padding: 4px 2px;
+}
+.skill-control::-webkit-scrollbar {
+  display: none;
+}
+
+.skill-control > .enable {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.skill-control .skillitem {
+  width: 78px;
+  height: 38px;
+  line-height: 38px;
+  text-align: center;
+  border: none;
+  background: url("/assets/beautify/extension/%E6%89%8B%E6%9D%80ui/skill/images/btn.png") center / 100% 100% no-repeat;
+  color: #f5d78e;
+  font-family: "HYZLSJ", "shousha", serif;
+  font-size: 16px;
+  font-weight: 700;
+  text-shadow: #f5d78e 0 0 1px, #000 0 0 3px, #000 0 0 3px, #000 0 1px 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: transform 0.12s, filter 0.15s;
+}
+.skill-control .skillitem:not(.usable):not(.select) {
+  filter: grayscale(100%) brightness(0.78);
+  cursor: default;
+}
+.skill-control .skillitem.usable:hover,
+.skill-control .skillitem.select {
+  background-image: url("/assets/beautify/extension/%E6%89%8B%E6%9D%80ui/skill/images/btn1.png");
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+/* Hand Card Fan (full 十周年UI .webp card skins!) */
+.handcards-tray {
+  flex: 1;
+  height: 156px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 12px 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  pointer-events: auto;
+}
+.handcards-tray::-webkit-scrollbar {
+  display: none;
+}
+
+/* Authentic 十周年UI Card (.card + card_select.png 9-slice border) */
+.card.ty-card {
+  position: relative;
+  width: 102px;
+  height: 142px;
+  flex: 0 0 102px;
+  margin-left: -14px;
+  border-radius: 8px;
+  background: #e8dcc4;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(255, 232, 175, 0.55);
+  transition: transform 0.16s ease, filter 0.16s ease, margin 0.16s ease;
+  cursor: default;
+}
+.card.ty-card:first-child {
+  margin-left: 0;
+}
+
+.card.ty-card::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 100%;
+  height: 100%;
+  border-image-source: url("/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/assets/image/card_select.png");
+  border-image-slice: 8 7 7 8;
+  border-style: solid;
+  border-image-width: 8px 7px 7px 8px;
+  border-width: 7px;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s linear;
+  z-index: 4;
+}
+
+.card.ty-card.selectable {
+  cursor: pointer;
+}
+.card.ty-card.selectable:hover {
+  transform: translateY(-14px);
+  z-index: 20;
+}
+.card.ty-card.selected {
+  transform: translateY(-22px);
+  z-index: 25;
+}
+.card.ty-card.selected::before {
+  opacity: 1;
+}
+.card.ty-card.dimmed {
+  filter: brightness(0.62) saturate(0.75);
+}
+
+.card.ty-card > img.card-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 7px;
+  display: block;
+}
+
+/* Top-left authentic suit & rank */
+.card.ty-card > .suit-num {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  font-family: "yuanli", "shousha", sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  text-shadow: 0 0 3px #fff, 0 0 4px #fff, 0 1px 2px rgba(0, 0, 0, 0.35);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.suit-red { color: #c81c1c; }
+.suit-black { color: #191919; }
+
+/* Table played cards (slightly smaller) */
+.card.ty-card.table-card {
+  width: 88px;
+  height: 122px;
+  flex: 0 0 88px;
+  margin-left: -10px;
+  pointer-events: none;
+}
+.card.ty-card.table-card:first-child {
+  margin-left: 0;
+}
+
+/* Sort button at bottom right */
+.ss-sort-btn {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border: none;
+  background: url("/assets/beautify/extension/%E6%89%8B%E6%9D%80ui/lbtn/images/auto.png") center / contain no-repeat;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.8));
+  transition: transform 0.12s, filter 0.15s;
+}
+.ss-sort-btn:hover {
+  transform: scale(1.08);
+  filter: brightness(1.18) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
+}
+.ss-sort-btn.off {
+  filter: grayscale(80%) brightness(0.75);
+}
+
+/* ==================== AUTHENTIC 十周年UI DIALOG (dialog.png) ==================== */
+.ty-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 5, 3, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+}
+
+.ty-dialog {
+  min-width: 460px;
+  max-width: 860px;
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 24px 28px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(48, 33, 24, 0.96), rgba(28, 19, 14, 0.97));
+  border: 14px solid transparent;
+  border-image-source: url("/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/image/decoration/dialog.png");
+  border-image-slice: 28 fill;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.ty-dialog-title {
+  font-family: "yuanli", "shousha", serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fce2a6;
+  text-shadow: 0 2px 4px #000;
+}
+
+.ty-char-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ty-char-option {
+  position: relative;
+  width: 124px;
+  height: 176px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid rgba(212, 168, 83, 0.65);
+  background: #241914;
+  cursor: pointer;
+  transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+.ty-char-option:hover {
+  transform: translateY(-5px);
+  border-color: #ffe08a;
+  box-shadow: 0 0 18px rgba(255, 200, 70, 0.7);
+}
+.ty-char-option > img.char-pic {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.ty-char-option > .char-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 5px 6px;
+  background: linear-gradient(transparent, rgba(16, 10, 6, 0.92) 45%);
+  text-align: center;
+  font-family: "yuanli", "shousha", serif;
+  color: #fff2d1;
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000;
+}
+.ty-char-option > .char-meta small {
+  display: block;
+  font-size: 11px;
+  color: #f3c46c;
+  font-weight: 500;
+}
+
+/* ==================== LOG DRAWER & PACK CONFIG BAR ==================== */
+.ty-log-drawer {
+  position: absolute;
+  top: 54px;
+  right: 16px;
+  width: 292px;
+  max-height: 368px;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(44, 29, 19, 0.92), rgba(24, 16, 11, 0.94));
+  border: 1.5px solid rgba(224, 180, 92, 0.68);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 226, 154, 0.22);
+  overflow: hidden;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.ty-log-drawer.collapsed {
+  opacity: 0;
+  transform: translateX(20px);
+  pointer-events: none;
+}
+.battle-log-title {
+  padding: 9px 14px;
+  background: linear-gradient(180deg, rgba(96, 62, 30, 0.85), rgba(56, 36, 18, 0.88));
+  border-bottom: 1px solid rgba(224, 180, 92, 0.42);
+  font-family: "yuanli", "shousha", serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #ffe39e;
+  text-shadow: 0 1px 2px #000;
+}
+.battle-log-list {
+  padding: 8px 12px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: "shousha", "PingFang SC", sans-serif;
+  font-size: 12.5px;
+  color: #f1e4ca;
+}
+.battle-log-list::-webkit-scrollbar {
+  display: none;
+}
+.log-line {
+  line-height: 1.45;
+  border-bottom: 1px solid rgba(224, 180, 92, 0.12);
+  padding-bottom: 4px;
+}
+.log-line.log-skill {
+  color: #ffd978;
+  font-weight: 600;
+}
+.log-line.log-damage {
+  color: #ff8282;
+  font-weight: 600;
+}
+.log-line.log-heal {
+  color: #7ee89d;
+  font-weight: 600;
+}
+.log-line.log-card {
+  color: #f1e4ca;
+}
+
+/* Room waiting page pack selector chips */
+.pack-config-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(24, 18, 14, 0.78);
+  border: 1px solid rgba(212, 168, 83, 0.32);
+}
+.pack-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pack-row-label {
+  font-size: 12px;
+  color: #f3c46c;
+  min-width: 68px;
+  font-weight: 600;
+}
+.pack-chip {
+  padding: 3px 9px;
+  font-size: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 232, 185, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cfc4b2;
+  cursor: pointer;
+}
+.pack-chip.active {
+  background: rgba(212, 168, 83, 0.28);
+  border-color: #e5b75a;
+  color: #fff3d1;
+  font-weight: 600;
+}
+.pack-chip:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
+/* Background switch toast */
+.ty-bg-toast {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  pointer-events: none;
+  animation: ty-bg-toast-fade 1.6s ease forwards;
+}
+@keyframes ty-bg-toast-fade {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}

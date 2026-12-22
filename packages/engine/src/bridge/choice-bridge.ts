@@ -1,0 +1,218 @@
+import type { ChoiceRequest, ChoiceResponse } from "@noname/protocol";
+
+export type HumanChoiceDispatcher = (playerId: string, request: ChoiceRequest) => void | Promise<void>;
+export type AIChoiceSolver = (request: ChoiceRequest) => ChoiceResponse | Promise<ChoiceResponse>;
+
+export interface ChoiceBridgeOptions {
+  dispatchToHuman: HumanChoiceDispatcher;
+  solveForAI?: AIChoiceSolver;
+  defaultTimeoutMs?: number;
+}
+
+interface PendingChoice {
+  request: ChoiceRequest;
+  playerId: string;
+  resolve: (response: ChoiceResponse) => void;
+  timer: ReturnType<typeof setTimeout>;
+}
+
+export function defaultFallbackChoice(request: ChoiceRequest): ChoiceResponse {
+  if (!request.forced) {
+    return { choiceId: request.choiceId, confirmed: false };
+  }
+
+  const cardMin = request.selectCardRange?.[0] ?? 0;
+  const targetMin = request.selectTargetRange?.[0] ?? 0;
+  const buttonMin = request.selectButtonRange?.[0] ?? 0;
+
+  return {
+    choiceId: request.choiceId,
+    confirmed: true,
+    ...(cardMin > 0 && request.candidateCardIds
+      ? { cardIds: request.candidateCardIds.slice(0, cardMin) }
+      : {}),
+    ...(targetMin > 0 && request.candidateTargetIds
+      ? { targetIds: request.candidateTargetIds.slice(0, targetMin) }
+      : {}),
+    ...(buttonMin > 0 && request.buttons
+      ? {
+          buttonIds: request.buttons
+            .filter((b) => !b.disabled)
+            .slice(0, buttonMin)
+            .map((b) => b.id),
+        }
+      : {}),
+    ...(request.controls && request.controls.length > 0
+      ? { control: request.controls[0] }
+      : {}),
+  };
+}
+
+export function validateChoiceResponse(
+  request: ChoiceRequest,
+  response: ChoiceResponse
+): { valid: true } | { valid: false; reason: string } {
+  if (response.choiceId !== request.choiceId) {
+    return { valid: false, reason: "choiceId mismatch" };
+  }
+
+  if (!response.confirmed) {
+    if (request.forced) {
+      return { valid: false, reason: "cannot cancel a forced choice" };
+    }
+    return { valid: true };
+  }
+
+  if (request.selectCardRange) {
+    const [min, max] = request.selectCardRange;
+    const selected = response.cardIds ?? [];
+    if (selected.length < min || selected.length > max) {
+      return { valid: false, reason: `card selection count must be between ${min} and ${max}` };
+    }
+    const allowed = new Set(request.candidateCardIds ?? []);
+    if (new Set(selected).size !== selected.length) {
+      return { valid: false, reason: "duplicate cardIds in response" };
+    }
+    for (const id of selected) {
+      if (!allowed.has(id)) {
+        return { valid: false, reason: `illegal cardId: ${id}` };
+      }
+    }
+  }
+
+  if (request.selectTargetRange) {
+    const [min, max] = request.selectTargetRange;
+    const selected = response.targetIds ?? [];
+    if (selected.length < min || selected.length > max) {
+      return { valid: false, reason: `target selection count must be between ${min} and ${max}` };
+    }
+    const allowed = new Set(request.candidateTargetIds ?? []);
+    if (new Set(selected).size !== selected.length) {
+      return { valid: false, reason: "duplicate targetIds in response" };
+    }
+    for (const id of selected) {
+      if (!allowed.has(id)) {
+        return { valid: false, reason: `illegal targetId: ${id}` };
+      }
+    }
+  }
+
+  if (request.selectButtonRange) {
+    const [min, max] = request.selectButtonRange;
+    const selected = response.buttonIds ?? [];
+    if (selected.length < min || selected.length > max) {
+      return { valid: false, reason: `button selection count must be between ${min} and ${max}` };
+    }
+    const allowed = new Set((request.buttons ?? []).filter((b) => !b.disabled).map((b) => b.id));
+    for (const id of selected) {
+      if (!allowed.has(id)) {
+        return { valid: false, reason: `illegal buttonId: ${id}` };
+      }
+    }
+  }
+
+  if (request.controls && request.controls.length > 0 && response.control !== undefined) {
+    if (!request.controls.includes(response.control)) {
+      return { valid: false, reason: `illegal control: ${response.control}` };
+    }
+  }
+
+  if (response.skill !== undefined && request.candidateSkills) {
+    if (!request.candidateSkills.includes(response.skill)) {
+      return { valid: false, reason: `illegal skill: ${response.skill}` };
+    }
+  }
+
+  return { valid: true };
+}
+
+export class ChoiceBridge {
+  private readonly pending = new Map<string, PendingChoice>();
+  private readonly dispatchToHuman: HumanChoiceDispatcher;
+  private readonly solveForAI: AIChoiceSolver;
+  private readonly defaultTimeoutMs: number;
+
+  constructor(options: ChoiceBridgeOptions) {
+    this.dispatchToHuman = options.dispatchToHuman;
+    this.solveForAI = options.solveForAI ?? defaultFallbackChoice;
+    this.defaultTimeoutMs = options.defaultTimeoutMs ?? 20_000;
+  }
+
+  async requestChoice(
+    input: Omit<ChoiceRequest, "choiceId" | "deadlineAt" | "timeoutMs"> & {
+      choiceId?: string;
+      timeoutMs?: number;
+    },
+    isAI: boolean
+  ): Promise<ChoiceResponse> {
+    const timeoutMs = input.timeoutMs ?? this.defaultTimeoutMs;
+    const request: ChoiceRequest = {
+      ...input,
+      choiceId: input.choiceId ?? `choice_${crypto.randomUUID().slice(0, 10)}`,
+      timeoutMs,
+      deadlineAt: Date.now() + timeoutMs,
+    };
+
+    if (isAI) {
+      const aiResponse = await this.solveForAI(request);
+      const check = validateChoiceResponse(request, aiResponse);
+      return check.valid ? aiResponse : defaultFallbackChoice(request);
+    }
+
+    return await new Promise<ChoiceResponse>((resolve) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(request.choiceId);
+        resolve(defaultFallbackChoice(request));
+      }, timeoutMs);
+
+      this.pending.set(request.choiceId, {
+        request,
+        playerId: request.playerId,
+        resolve,
+        timer,
+      });
+
+      void Promise.resolve(this.dispatchToHuman(request.playerId, request));
+    });
+  }
+
+  submitHumanResponse(
+    playerId: string,
+    response: ChoiceResponse
+  ): { accepted: true } | { accepted: false; reason: string } {
+    const entry = this.pending.get(response.choiceId);
+    if (!entry) {
+      return { accepted: false, reason: "no pending choice with that choiceId" };
+    }
+    if (entry.playerId !== playerId) {
+      return { accepted: false, reason: "choice belongs to another player" };
+    }
+
+    const validation = validateChoiceResponse(entry.request, response);
+    if (!validation.valid) {
+      return { accepted: false, reason: validation.reason };
+    }
+
+    clearTimeout(entry.timer);
+    this.pending.delete(response.choiceId);
+    entry.resolve(response);
+    return { accepted: true };
+  }
+
+  getPendingForPlayer(playerId: string): ChoiceRequest | null {
+    for (const entry of this.pending.values()) {
+      if (entry.playerId === playerId) {
+        return entry.request;
+      }
+    }
+    return null;
+  }
+
+  cancelAll(): void {
+    for (const [id, entry] of this.pending.entries()) {
+      clearTimeout(entry.timer);
+      this.pending.delete(id);
+      entry.resolve(defaultFallbackChoice(entry.request));
+    }
+  }
+}
