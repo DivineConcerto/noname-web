@@ -10,3 +10,6 @@ dist/
 verify-shots/
 .env
 .env.*
+
+/test-results/
+/playwright-report/

@@ -52,7 +52,7 @@ export function projectClientGameState(
   const recentDiscard = discardCards.slice(-5).map((c) => c.toSnapshot());
 
   const myIdentity: Identity | null = viewer ? viewer.identity : null;
-  const myHand = viewer ? viewer.getCards("h").map((c) => c.toSnapshot()) : [];
+  const myHand = viewer ? viewer.getCards("h").map((c) => viewer.cardForOwner(c)) : [];
 
   return {
     roomId: ctx.roomId,
@@ -68,7 +68,24 @@ export function projectClientGameState(
     players: allPlayers.map((p) => projectPlayerPublic(p, viewerPlayerId, currentPlayerId)),
     viewerPlayerId: viewer ? viewer.playerId : null,
     myHand,
+    myStoredCards:viewer?.storedCards().map(c=>viewer.cardForOwner(c)) ?? [],
     myIdentity,
     winner: ctx._status.winner,
   };
+}
+
+/** Compute public piles and public seats once per broadcast. Only the viewer's
+ * seat and hand differ; no private array is shared with another recipient. */
+export function projectClientGameStates(ctx: GameContext, viewerIds: Iterable<string>): Map<string, ClientGameState> {
+  const base = projectClientGameState(ctx, null);
+  const out = new Map<string,ClientGameState>();
+  for (const id of viewerIds) {
+    const viewer = ctx.game.getPlayerById(id);
+    if (!viewer) continue;
+    out.set(id, { ...base, viewerPlayerId:id, myIdentity:viewer.identity,
+      myHand:viewer.getCards("h").map(c=>viewer.cardForOwner(c)),
+      myStoredCards:viewer.storedCards().map(c=>viewer.cardForOwner(c)),
+      players:base.players.map(p=>p.playerId === id ? {...p, identity:viewer.identity} : p) });
+  }
+  return out;
 }

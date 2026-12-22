@@ -5,7 +5,7 @@ import type { CharacterDefinition } from "./standard.js";
 
 /** SP 经典包 (24 generals from Noname v1.11.7 character/sp/character.js) */
 export const SP_CHARACTERS: CharacterDefinition[] = [
-  { id: "sp_zhaoyun", zhName: "SP赵云", sex: "male", group: "qun", hp: 3, skills: ["longdan", "chongzhen"] },
+  { id: "sp_zhaoyun", zhName: "SP赵云", sex: "male", group: "qun", hp: 4, maxHp: 4, skills: ["longdan", "chongzhen"] },
   { id: "sp_diaochan", zhName: "SP貂蝉", sex: "female", group: "qun", hp: 3, skills: ["lihun", "biyue"] },
   { id: "sp_caoren", zhName: "SP曹仁", sex: "male", group: "wei", hp: 4, skills: ["kuiwei", "yanzheng"] },
   { id: "sp_sunshangxiang", zhName: "SP孙尚香", sex: "female", group: "shu", hp: 3, skills: ["liangzhu", "fanxiang"] },
@@ -23,7 +23,7 @@ export const SP_CHARACTERS: CharacterDefinition[] = [
   { id: "sunluyu", zhName: "孙鲁育", sex: "female", group: "wu", hp: 3, skills: ["meibu", "mumu"] },
   { id: "simalang", zhName: "司马朗", sex: "male", group: "wei", hp: 3, skills: ["junbing", "quji"] },
   { id: "caohong", zhName: "曹洪", sex: "male", group: "wei", hp: 4, skills: ["yuanhu"] },
-  { id: "liuxie", zhName: "刘协", sex: "male", group: "qun", hp: 3, skills: ["tianming", "mizhao"] },
+  { id: "liuxie", zhName: "刘协", sex: "male", group: "qun", hp: 3, isZhugong: true, skills: ["tianming", "mizhao"] },
   { id: "fuwan", zhName: "伏完", sex: "male", group: "qun", hp: 4, skills: ["moukui"] },
   { id: "heqi", zhName: "贺齐", sex: "male", group: "wu", hp: 4, skills: ["qizhou", "shanxi"] },
   { id: "panfeng", zhName: "潘凤", sex: "male", group: "qun", hp: 4, skills: ["kuangfu"] },

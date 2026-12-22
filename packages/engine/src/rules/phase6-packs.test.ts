@@ -95,10 +95,10 @@ describe("Phase 6: SP (sp) + Mobile (mobile) + Shiji/Old (old) Character Packs",
         expect(ALL_SKILL_BY_ID[sid], `Missing skill ${sid} for ${c.id}`).toBeDefined();
       }
     }
-    expect(buildDeck(["standard", "extra"]).length).toBe(160);
+    expect(buildDeck(["standard", "extra"]).length).toBe(161);
   });
 
-  it("completes 3x 5-player and 2x 8-player AI-vs-AI simulations with 160 cards + all 12 character packs and exact 160-card conservation", async () => {
+  it("completes 3x 5-player and 2x 8-player AI-vs-AI simulations with 161 cards + all 12 character packs and exact 161-card conservation", async () => {
     const configs = [5, 5, 5, 8, 8];
     for (const count of configs) {
       const { match } = createRig(count);
@@ -107,8 +107,8 @@ describe("Phase 6: SP (sp) + Mobile (mobile) + Shiji/Old (old) Character Packs",
       expect(winner).toBeTruthy();
 
       const audit = match.auditCardConservation();
-      expect(audit.totalExpected).toBe(160);
-      expect(audit.totalFound).toBe(160);
+      expect(audit.totalExpected).toBe(161);
+      expect(audit.totalFound).toBe(161);
       expect(audit.missingIds).toEqual([]);
       expect(audit.duplicateIds).toEqual([]);
     }

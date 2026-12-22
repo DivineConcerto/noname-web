@@ -610,3 +610,13 @@ input:focus, select:focus {
   padding: 28px 40px;
   text-align: center;
 }
+
+/* The foyer borrows the lacquer, ink and brass of the table rather than hiding the form in a splash page. */
+body:not(.in-battlefield) { background:radial-gradient(ellipse at 18% 0%,#413324 0,transparent 44%),radial-gradient(ellipse at 95% 100%,#152626 0,transparent 42%),#15120f; background-attachment:fixed; }
+.auth-container { width:min(400px,calc(100% - 24px)); border-top:2px solid #e1bd7c; background:linear-gradient(160deg,#342b21,#201c18 65%); box-shadow:0 20px 75px #0007; }
+.auth-container::before { content:"江 湖 · 身 份 牌 局"; display:block; text-align:center; color:#ccaf7d; font:600 11px/1.8 system-ui,sans-serif; letter-spacing:.22em; }
+.auth-title { font-family:"Songti SC","STSong",serif; letter-spacing:.13em; text-indent:.13em; }
+.auth-container input { width:100%; }
+.auth-container .form-error:not(:empty) { border-left:2px solid #e87f72; padding-left:8px; }
+.room-card,.panel { background:linear-gradient(150deg,#2a251e,#201d18); }
+.modal { margin:10px; max-height:95dvh; overflow:auto; }

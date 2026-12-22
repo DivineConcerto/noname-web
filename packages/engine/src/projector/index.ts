@@ -1,1 +1,1 @@
-export { projectClientGameState } from "./state-projector.js";
+export { projectClientGameState, projectClientGameStates } from "./state-projector.js";

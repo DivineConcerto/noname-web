@@ -116,6 +116,10 @@ export const ServerToClientMessageSchema = z.discriminatedUnion("type", [
     }),
   }),
   z.object({
+    type: z.literal("game:choice_closed"),
+    payload: z.object({ roomId: z.string(), choiceId: z.string() }),
+  }),
+  z.object({
     type: z.literal("game:choice_request"),
     payload: ChoiceRequestSchema,
   }),

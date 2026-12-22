@@ -54,6 +54,8 @@ export const CARD_ART_URL: Record<string, string> = {
   "heiguangkai": "/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/image/card/heiguangkai.webp",
   "yinfengyi": "/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/image/card/yinfengyi.webp",
   "taigongyinfu": "/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/image/card/taigongyinfu.webp",
+  "huxinjing": "/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/image/card/huxinjing.webp",
+  "wutiesuolian": "/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/image/card/wutiesuolian.webp",
   "tianjitu": "/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/image/card/tianjitu.webp",
   "muniu": "/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/image/card/muniu.webp",
   "tongque": "/assets/beautify/extension/%E5%8D%81%E5%91%A8%E5%B9%B4UI/image/card/tongque.webp",

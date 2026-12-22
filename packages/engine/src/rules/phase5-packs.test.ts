@@ -82,7 +82,7 @@ describe("Phase 5: 神将 (shen) + 一将成名 (yijiang) + 谋攻篇 (sb)", () 
     expect(ALL_CHARACTERS.length).toBeGreaterThanOrEqual(132);
     expect(new Set(pool.map((c) => c.id)).size).toBe(132);
 
-    const validKingdoms = new Set(["wei", "shu", "wu", "qun", "shen"]);
+    const validKingdoms = new Set(["wei", "shu", "wu", "qun", "shen", "jin"]);
     for (const c of pool) {
       expect(validKingdoms.has(c.group)).toBe(true);
       expect(c.skills.length).toBeGreaterThan(0);
@@ -92,10 +92,10 @@ describe("Phase 5: 神将 (shen) + 一将成名 (yijiang) + 谋攻篇 (sb)", () 
     }
 
     expect(ALL_SKILLS.length).toBeGreaterThanOrEqual(200);
-    expect(buildDeck(["standard", "extra"]).length).toBe(160);
+    expect(buildDeck(["standard", "extra"]).length).toBe(161);
   });
 
-  it("completes 3x 5-player and 2x 8-player AI-vs-AI simulations with 160 cards + all 9 character packs and exact 160-card conservation", async () => {
+  it("completes 3x 5-player and 2x 8-player AI-vs-AI simulations with 161 cards + all 9 character packs and exact 161-card conservation", async () => {
     const configs = [5, 5, 5, 8, 8];
     for (const count of configs) {
       const { match } = createRig(count);
@@ -104,8 +104,8 @@ describe("Phase 5: 神将 (shen) + 一将成名 (yijiang) + 谋攻篇 (sb)", () 
       expect(winner).toBeTruthy();
 
       const audit = match.auditCardConservation();
-      expect(audit.totalExpected).toBe(160);
-      expect(audit.totalFound).toBe(160);
+      expect(audit.totalExpected).toBe(161);
+      expect(audit.totalFound).toBe(161);
       expect(audit.missingIds).toEqual([]);
       expect(audit.duplicateIds).toEqual([]);
     }

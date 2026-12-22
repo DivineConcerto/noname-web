@@ -12,8 +12,9 @@ export interface RoomViewCallbacks {
 
 const CARD_PACK_OPTIONS = [
   { id: "standard", label: "标准包 (108张)" },
-  { id: "extra", label: "军争EX (52张)" },
-  { id: "yingbian", label: "应变扩充 (40张)" },
+  { id: "extra", label: "军争 (53张)" },
+  { id:"yingbian-full",label:"应变篇 (独立牌堆 161 张)" },
+  { id: "yingbian", label: "应变精选 (40张，非原版牌堆)" },
 ];
 
 const CHAR_PACK_OPTIONS = [
@@ -106,9 +107,10 @@ export function renderRoomView(
       chip.disabled = !isHost;
       chip.onclick = () => {
         if (!isHost) return;
-        const next = active
+        let next = active
           ? activeList.filter((x) => x !== opt.id)
           : [...activeList, opt.id];
+        if (field === "cardPacks" && !active) next = opt.id === "yingbian-full" ? [opt.id] : next.filter(x=>x!=="yingbian-full");
         if (next.length === 0) return; // keep at least one pack enabled
         callbacks.onUpdateConfig({ [field]: next });
       };

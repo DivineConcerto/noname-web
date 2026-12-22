@@ -16,7 +16,7 @@ export const EXTRA_CARD_META: Record<string, CardMeta> = {
   hualiu: { name: "hualiu", zhName: "骅骝", type: "equip", subtype: "equip3" },
 };
 
-/** Exact 52-card 军争 EX deck from Noname v1.11.7 card/extra.js */
+/** Legacy 52-card baseline; the current reference also includes a diamond-five 木牛流马. */
 export const EXTRA_52_DECK: ReadonlyArray<readonly [CardSuit, number, string, CardNature?]> = [
   ["heart", 4, "sha", "fire"],
   ["heart", 7, "sha", "fire"],
@@ -74,8 +74,10 @@ export const EXTRA_52_DECK: ReadonlyArray<readonly [CardSuit, number, string, Ca
   ["club", 4, "bingliang"],
 ];
 
+export const EXTRA_53_DECK: typeof EXTRA_52_DECK = [...EXTRA_52_DECK, ["diamond",5,"muniu"]];
+
 export function createExtraDeck(metaLookup: Record<string, CardMeta>): CardEntity[] {
-  return EXTRA_52_DECK.map(([suit, number, name, nature], idx) => {
+  return EXTRA_53_DECK.map(([suit, number, name, nature], idx) => {
     const meta = metaLookup[name]!;
     return new CardEntity({
       cardId: `ext_${idx + 1}_${name}${nature ? "_" + nature : ""}`,

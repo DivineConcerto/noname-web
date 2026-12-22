@@ -158,7 +158,7 @@ describe("Engine Integrity & Identity Mode Stress Audit", () => {
     expect(p1.hp).toBe(2);
   });
 
-  it("completes 20 randomized full Identity matches across 2p/4p/5p/6p/8p with 200 cards & 272 generals (0 errors, 200/200 card conservation)", async () => {
+  it("completes 20 randomized full Identity matches across 2p/4p/5p/6p/8p with 201 cards & 272 generals (0 errors, 201/201 card conservation)", async () => {
     const counts = [2, 2, 2, 2, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 8, 8, 8, 8];
     let finishedWithWinner = 0;
 
@@ -170,8 +170,8 @@ describe("Engine Integrity & Identity Mode Stress Audit", () => {
       if (winner) finishedWithWinner++;
 
       const audit = match.auditCardConservation();
-      expect(audit.totalExpected).toBe(200);
-      expect(audit.totalFound).toBe(200);
+      expect(audit.totalExpected).toBe(201);
+      expect(audit.totalFound).toBe(201);
       expect(audit.missingIds).toEqual([]);
       expect(audit.duplicateIds).toEqual([]);
     }

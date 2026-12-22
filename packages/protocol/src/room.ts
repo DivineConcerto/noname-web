@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+export const DEFAULT_CHARACTER_PACKS=["standard", "feng", "huo", "lin", "shan", "refresh", "shen", "yijiang", "sb", "sp", "mobile", "old", "clan", "tw", "jsrg", "xinghuo"];
+export const DEFAULT_CARD_PACKS=["standard", "extra"];
+
 export const GameModeSchema = z.enum([
   "identity",
   "doudizhu",
@@ -17,9 +20,9 @@ export const RoomConfigSchema = z.object({
   mode: GameModeSchema.default("identity"),
   maxPlayers: z.number().int().min(2).max(8).default(5),
   autoFillAI: z.boolean().default(true),
-  enabledPacks: z.array(z.string()).default(["standard", "extra"]),
-  cardPacks: z.array(z.string()).default(["standard", "extra"]),
-  characterPacks: z.array(z.string()).default(["standard", "feng", "huo", "lin", "shan", "refresh", "shen", "yijiang", "sb", "sp", "mobile", "old", "clan", "tw", "jsrg", "xinghuo"]),
+  enabledPacks: z.array(z.string()).default(DEFAULT_CARD_PACKS),
+  cardPacks: z.array(z.string()).default(DEFAULT_CARD_PACKS),
+  characterPacks: z.array(z.string()).default(DEFAULT_CHARACTER_PACKS),
   hasPassword: z.boolean().optional(),
   password: z.string().max(32).optional(),
 });
@@ -98,8 +101,8 @@ export const RoomDetailSchema = z.object({
     maxPlayers: z.number().int().min(2).max(8),
     autoFillAI: z.boolean(),
     enabledPacks: z.array(z.string()),
-    cardPacks: z.array(z.string()).default(["standard", "extra"]),
-    characterPacks: z.array(z.string()).default(["standard", "feng", "huo", "lin", "shan", "refresh", "shen", "yijiang", "sb", "sp", "mobile", "old", "clan", "tw", "jsrg", "xinghuo"]),
+    cardPacks: z.array(z.string()).default(DEFAULT_CARD_PACKS),
+    characterPacks: z.array(z.string()).default(DEFAULT_CHARACTER_PACKS),
     hasPassword: z.boolean(),
   }),
   seats: z.array(RoomSeatSchema),

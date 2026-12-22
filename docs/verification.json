@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-22",
+  "baseline": "e086b03d61b5a86f9f44312ca3e30206a3462c81",
+  "upstreamCore": "4c12718ec5f48ad8833a9effa5ee89084b121212",
+  "upstreamSkin": "e52bf9159ce0d8d6a590b6d8db4cfac3f609930c",
+  "node": "v24.24.0",
+  "pnpm": "10.34.10",
+  "chromium": "158.0.8127.0",
+  "gate": {
+    "build": "pass",
+    "typecheck": "pass",
+    "vitest": {
+      "suites": 16,
+      "tests": 80,
+      "passed": 80
+    },
+    "realWebSocketToWinner": "pass",
+    "browser": {
+      "tests": 9,
+      "passed": 9,
+      "viewports": [
+        [
+          1280,
+          800
+        ],
+        [
+          390,
+          844
+        ],
+        [
+          844,
+          390
+        ]
+      ],
+      "cases": [
+        "create, reload at character choice, play, leave",
+        "two accounts, chat draft, ready, both receive cards",
+        "eight seats, independent Yingbian deck, all seats and hand visible, FX do not alter layout"
+      ]
+    },
+    "freshExport": {
+      "offlineLockfileInstall": "pass",
+      "productionBuild": "pass",
+      "liveHttpHome": "pass",
+      "portrait": "pass",
+      "registration": "pass"
+    }
+  },
+  "cpuProjection": {
+    "node": "v24.24.0",
+    "seats": 8,
+    "iterationsPerRound": 2000,
+    "rounds": 9,
+    "legacyPerViewerMs": 110.07,
+    "batchedPerRoomMs": 25.97,
+    "speedup": 4.24
+  },
+  "aiMatchSoak": [
+    {
+      "deck": "classic",
+      "startingSeed": 1,
+      "matches": 600,
+      "seats": "2–8",
+      "winnerCounts": {
+        "zhu": 272,
+        "fan": 238,
+        "nei": 87,
+        "draw": 3
+      },
+      "maxRounds": 150,
+      "elapsedSeconds": 17.06
+    },
+    {
+      "deck": "full",
+      "startingSeed": 1,
+      "matches": 600,
+      "seats": "2–8",
+      "winnerCounts": {
+        "zhu": 296,
+        "fan": 220,
+        "nei": 82,
+        "draw": 2
+      },
+      "maxRounds": 150,
+      "elapsedSeconds": 14.72
+    },
+    {
+      "deck": "curated",
+      "startingSeed": 1,
+      "matches": 600,
+      "seats": "2–8",
+      "winnerCounts": {
+        "zhu": 291,
+        "fan": 240,
+        "nei": 69,
+        "draw": 0
+      },
+      "maxRounds": 52,
+      "elapsedSeconds": 11.85
+    }
+  ],
+  "cardAndCharacterAudit": {
+    "totals": {
+      "characterDefinitions": 272,
+      "registeredSkills": 503,
+      "staticReferenceCharactersIndexed": 2587,
+      "matchedById": 263,
+      "basicFieldsMatch": 263,
+      "normalizedSkillListMatch": 114
+    },
+    "decks": {
+      "standard": {
+        "localCards": 108,
+        "referenceCards": 108,
+        "matchingCopiesBySuitRankNameNature": 108,
+        "conditionalTagsCompared": false
+      },
+      "extra": {
+        "localCards": 53,
+        "referenceCards": 53,
+        "matchingCopiesBySuitRankNameNature": 53,
+        "conditionalTagsCompared": false
+      },
+      "yingbian": {
+        "localCards": 40,
+        "referenceCards": 161,
+        "matchingCopiesBySuitRankNameNature": 17,
+        "conditionalTagsCompared": false
+      },
+      "yingbian-full": {
+        "localCards": 161,
+        "referenceCards": 161,
+        "matchingCopiesBySuitRankNameNature": 161,
+        "conditionalTagsCompared": true,
+        "allRowsIncludingTagsMatch": true
+      }
+    }
+  },
+  "limitations": [
+    "No original-vs-port runtime equivalence proof for all skills or modes.",
+    "No real-device Safari, Firefox, WAN capacity or licensing clearance.",
+    "All-offline room grace and same-process reconnect are not durable or distributed match recovery."
+  ]
+}

@@ -5,10 +5,19 @@ const MUTE_KEY = "noname_web_muted";
 export class AudioManager {
   private muted: boolean;
   private unlocked = false;
-  private readonly cache = new Map<string, HTMLAudioElement>();
+  private catalog: { skills:Record<string,string[]>; cards:Record<string,string> } | null = null;
+  private inflight: Promise<void> | null = null;
+  private readonly voices = new Set<HTMLAudioElement>();
+
+  prepare(): void {
+    this.inflight ??= fetch("/api/media/audio").then(async r => {
+      if (r.ok) this.catalog = await r.json();
+    }).catch(()=>{ this.inflight=null; });
+  }
 
   constructor() {
-    this.muted = localStorage.getItem(MUTE_KEY) === "1";
+    this.muted = false;
+    try { this.muted = localStorage.getItem(MUTE_KEY) === "1"; } catch { /* storage optional */ }
     const unlock = (): void => {
       this.unlocked = true;
       window.removeEventListener("pointerdown", unlock);
@@ -24,30 +33,30 @@ export class AudioManager {
 
   toggleMute(): boolean {
     this.muted = !this.muted;
-    localStorage.setItem(MUTE_KEY, this.muted ? "1" : "0");
+    try { localStorage.setItem(MUTE_KEY, this.muted ? "1" : "0"); } catch { /* storage optional */ }
+    if (this.muted) for (const voice of [...this.voices]) { voice.pause(); this.voices.delete(voice); }
     return this.muted;
   }
 
   playUrl(url: string, volume = 0.7): void {
     if (this.muted || !this.unlocked) return;
     try {
-      let base = this.cache.get(url);
-      if (!base) {
-        base = new Audio(url);
-        base.preload = "auto";
-        this.cache.set(url, base);
+      if (this.voices.size >= 6) {
+        const oldest = this.voices.values().next().value;
+        if (oldest) { oldest.pause(); this.voices.delete(oldest); }
       }
-      const instance = base.cloneNode(true) as HTMLAudioElement;
+      const instance = new Audio(url); this.voices.add(instance);
+      const release = () => { this.voices.delete(instance); };
+      instance.addEventListener("ended",release,{once:true});
+      instance.addEventListener("error",release,{once:true});
       instance.volume = volume;
-      void instance.play().catch(() => {
-        // Ignore autoplay or missing-file rejections silently
-      });
+      void instance.play().catch(release);
     } catch {
       // Ignore audio errors
     }
   }
 
-  playCard(cardName: string, sex: "male" | "female" = "male"): void {
+  playCard(cardName: string, sex: "male" | "female" = "male", nature?: string): void {
     if (cardName === "tao") {
       this.playUrl("/assets/beautify/audio/effect/recover.mp3", 0.75);
       return;
@@ -64,7 +73,9 @@ export class AudioManager {
       return;
     }
     const gender = sex === "female" ? "female" : "male";
-    this.playUrl(`/assets/beautify/audio/card/${gender}/${cardName}.mp3`, 0.75);
+    const clips = this.catalog?.cards;
+    const clip = (cardName === "sha" && nature ? clips?.[gender + "/sha_" + nature] : undefined) ?? clips?.[gender + "/" + cardName];
+    if (clip) this.playUrl(clip, 0.75);
   }
 
   playDamage(nature?: string): void {
@@ -88,9 +99,8 @@ export class AudioManager {
 
   playSkill(skillId: string): void {
     if (skillId.startsWith("equip_")) return;
-    const cleanId = skillId.replace(/_shan$/, "");
-    const variant = Math.random() < 0.5 ? 1 : 2;
-    this.playUrl(`/assets/beautify/audio/skill/${cleanId}${variant}.mp3`, 0.8);
+    const clips = this.catalog?.skills[skillId];
+    if (clips?.length) this.playUrl(clips[Math.floor(Math.random()*clips.length)]!,0.8);
   }
 
   handleVisualEvents(events: VisualEvent[], players: PublicPlayerState[]): void {
@@ -102,7 +112,7 @@ export class AudioManager {
     for (const ev of events) {
       switch (ev.type) {
         case "use_card":
-          this.playCard(ev.card.name, sexOf(ev.playerId));
+          this.playCard(ev.card.name, sexOf(ev.playerId), ev.card.nature);
           break;
         case "damage":
           this.playDamage(ev.nature);

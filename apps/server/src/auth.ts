@@ -82,13 +82,21 @@ export class AuthError extends Error {
   }
 }
 
+export function getAuthSecret(secret: string | undefined, production = process.env.NODE_ENV === "production"): string {
+  const devDefault = "noname-web-dev-secret-change-me";
+  if (production && (!secret || Buffer.byteLength(secret, "utf8") < 32 || secret === devDefault)) {
+    throw new Error("Production requires JWT_SECRET: supply at least 32 bytes of random secret material.");
+  }
+  return secret || devDefault;
+}
+
 export class AuthService {
   private readonly db: DatabaseSync;
   private readonly secret: string;
 
   constructor(db: DatabaseSync, secret?: string) {
     this.db = db;
-    this.secret = secret ?? process.env.NONAME_AUTH_SECRET ?? "noname-web-dev-secret-change-me";
+    this.secret = getAuthSecret(secret ?? process.env.JWT_SECRET ?? process.env.NONAME_AUTH_SECRET);
   }
 
   private signToken(user: UserProfile): string {
@@ -162,11 +170,12 @@ export class AuthService {
     const passwordHash = await hashPassword(input.password);
     const createdAt = Date.now();
 
-    this.db
+    const insert = this.db
       .prepare(
-        "INSERT INTO users (id, username, nickname, password_hash, created_at) VALUES (?, ?, ?, ?, ?)"
+        "INSERT INTO users (id, username, nickname, password_hash, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(username) DO NOTHING"
       )
       .run(id, input.username, input.nickname, passwordHash, createdAt);
+    if (!insert.changes) throw new AuthError("USERNAME_TAKEN", "该用户名已被注册", 409);
 
     const user: UserProfile = {
       id,

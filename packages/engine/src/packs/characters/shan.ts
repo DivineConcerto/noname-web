@@ -179,9 +179,7 @@ export const SHAN_SKILLS: SkillDefinition[] = [
       if (targets.length !== 1) return;
       match.incrementSkillUsage(player, "zhijian");
       const eq = chosen[0]!;
-      const existing = targets[0]!.getCards("e").find((e) => e.subtype === eq.subtype);
-      if (existing) await match.discard(targets[0]!, [existing]);
-      targets[0]!.addEquipCard(eq);
+      await match.equipCard(targets[0]!,eq,player);
       await match.draw(player, 1);
     },
   },

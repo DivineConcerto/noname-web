@@ -137,7 +137,8 @@ export function renderLobbyView(
     for (const [value, label] of Object.entries(MODE_LABELS)) {
       const opt = document.createElement("option");
       opt.value = value;
-      opt.textContent = label;
+      opt.textContent = value === "identity" ? label : label + " · 尚未开放";
+      opt.disabled = value !== "identity";
       modeSelect.appendChild(opt);
     }
     modeGroup.appendChild(modeSelect);

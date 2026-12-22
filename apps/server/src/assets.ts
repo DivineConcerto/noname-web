@@ -56,13 +56,42 @@ export function resolveSafeAssetPath(rootDir: string, wildcardPath: string): str
   return resolvedTarget;
 }
 
+function sendFile(req:FastifyRequest,reply:FastifyReply,file:string,stat:fs.Stats,cache:string) {
+  const etag = `W/"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`;
+  reply.header("X-Content-Type-Options","nosniff").header("Cache-Control",cache).header("ETag",etag).header("Last-Modified",stat.mtime.toUTCString());
+  const tags = req.headers["if-none-match"];
+  const since = req.headers["if-modified-since"];
+  const match = typeof tags === "string"
+    ? tags.split(",").some(t=>t.trim() === "*" || t.trim().replace(/^W\//,"") === etag.slice(2))
+    : since && Math.floor(stat.mtimeMs/1000) <= Math.floor(Date.parse(since)/1000);
+  if (match) return reply.code(304).send();
+  return reply.header("Content-Type",MIME_TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream")
+    .header("Content-Length",String(stat.size)).send(fs.createReadStream(file));
+}
+
+const mediaExtensions=new Set([".png",".jpg",".jpeg",".gif",".webp",".svg",".ico",".mp3",".ogg",".wav",".woff",".woff2",".ttf",".otf",".atlas",".skel",".json"]);
 function serveFromRoot(rootDir: string) {
+  let canonicalRoot: Promise<string>|undefined;
   return async (req: FastifyRequest<{ Params: { "*": string } }>, reply: FastifyReply) => {
     const rawPath = req.params["*"];
     const resolved = resolveSafeAssetPath(rootDir, rawPath);
     if (!resolved) {
       return reply.code(403).send({ error: "FORBIDDEN_PATH" });
     }
+
+    // Only vend game media, not the reference checkout as a file server.
+    const relative=path.relative(path.resolve(rootDir),resolved).split(path.sep).join("/");
+    const parts=relative.split("/");
+    const top=parts[0],ext=path.extname(relative).toLowerCase();
+    const allowed=relative==="extension/十周年UI/spine.js" ||
+      (mediaExtensions.has(ext) && (["image","audio","font"].includes(top??"") ||
+        (top==="extension" && ["十周年UI","手杀ui"].includes(parts[1]??""))));
+    if (!allowed || parts.some(part=>part.startsWith("."))) return reply.code(404).send({error:"ASSET_NOT_FOUND"});
+    try {
+      canonicalRoot ??= fs.promises.realpath(rootDir);
+      const [base,file]=await Promise.all([canonicalRoot,fs.promises.realpath(resolved)]);
+      if (!file.startsWith(base+path.sep)) return reply.code(404).send({error:"ASSET_NOT_FOUND"});
+    } catch { return reply.code(404).send({error:"ASSET_NOT_FOUND"}); }
 
     let stat: fs.Stats;
     try {
@@ -75,15 +104,7 @@ function serveFromRoot(rootDir: string) {
       return reply.code(404).send({ error: "ASSET_NOT_FOUND" });
     }
 
-    const ext = path.extname(resolved).toLowerCase();
-    const contentType = MIME_TYPES[ext] ?? "application/octet-stream";
-
-    reply
-      .header("Content-Type", contentType)
-      .header("Cache-Control", "public, max-age=86400, immutable")
-      .header("Content-Length", String(stat.size));
-
-    return reply.send(fs.createReadStream(resolved));
+    return sendFile(req,reply,resolved,stat,"public, max-age=86400");
   };
 }
 
@@ -122,21 +143,17 @@ export function registerWebDistRoutes(app: FastifyInstance, webDistRoot: string)
       try {
         const stat = await fs.promises.stat(candidate);
         if (stat.isFile()) {
-          const ext = path.extname(candidate).toLowerCase();
-          const contentType = MIME_TYPES[ext] ?? "application/octet-stream";
           const cacheHeader = urlPath.startsWith("assets/")
             ? "public, max-age=31536000, immutable"
             : "public, max-age=3600";
-          return reply
-            .header("Content-Type", contentType)
-            .header("Cache-Control", cacheHeader)
-            .send(fs.createReadStream(candidate));
+          return sendFile(req,reply,candidate,stat,cacheHeader);
         }
       } catch {
         // Fall through to SPA index.html
       }
     }
 
+    if (urlPath.startsWith("assets/") || path.extname(urlPath)) return reply.code(404).send({error:"NOT_FOUND"});
     const indexPath = path.join(resolvedDist, "index.html");
     return reply
       .header("Content-Type", "text/html; charset=utf-8")

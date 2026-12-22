@@ -1,3 +1,4 @@
+import { ChoiceDraft } from "../choice-draft.js";
 import type {
   CardSnapshot,
   ChoiceRequest,
@@ -68,9 +69,12 @@ const GROUP_ZH: Record<string, string> = {
   wu: "吴",
   qun: "群",
   shen: "神",
+  jin: "晋",
 };
 
 const GUESS_CYCLE = ["", "忠", "反", "内"] as const;
+const draft = new ChoiceDraft();
+let activeGame: string | null = null;
 const privateGuesses = new Map<string, number>();
 let autoSortEnabled = true;
 let logDrawerOpen = false;
@@ -112,9 +116,19 @@ function sortCards(cards: CardSnapshot[]): CardSnapshot[] {
   });
 }
 
+function makeActionable(el: HTMLElement, label: string): void {
+  el.tabIndex = 0;
+  el.setAttribute("role", "button");
+  el.setAttribute("aria-label", label);
+  el.addEventListener("keydown", (ev) => {
+    if (ev.target === el && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); el.click(); }
+  });
+}
+
 function createPortrait(charId: string, cls: string): HTMLImageElement {
   const img = document.createElement("img");
   img.className = cls;
+  img.decoding = "async";
   img.alt = CHAR_ZH[charId] ?? charId;
   img.src =
     CHARACTER_PORTRAIT_URL[charId] ??
@@ -129,6 +143,7 @@ function resolveCardArtUrl(name: string, nature?: string): string {
   if (name === "sha" && nature === "thunder" && CARD_ART_URL["sha_thunder"]) {
     return CARD_ART_URL["sha_thunder"];
   }
+  if (name === "sha" && nature === "ice" && CARD_ART_URL.sha_ice) return CARD_ART_URL.sha_ice;
   return CARD_ART_URL[name] ?? `${TEN_YEAR}/image/card/${name}.webp`;
 }
 
@@ -138,13 +153,28 @@ function createCardElement(
 ): HTMLDivElement {
   const tile = document.createElement("div");
   tile.className = `card ty-card${extraCls ? " " + extraCls : ""}`;
-  tile.title = `${cardLabel(card.name, card.nature)}`;
+  if (card.name === "hidden") {
+    tile.classList.add("ty-card-back");
+    tile.title = "未知手牌";
+    tile.textContent = "暗牌";
+    return tile;
+  }
+  const tagNames:Record<string,string>={kongchao:"空巢",fujia:"富甲",canqu:"残躯",zhuzhan:"助战",add:"目标+1",remove:"去一目标",damage:"伤害+1",hit:"不可响应",gain:"获得响应牌",draw:"摸一张"};
+  const tags=(card.yingbianTags??[]).map(t=>tagNames[t.replace("yingbian_","")]??"");
+  tile.title = [cardLabel(card.name, card.nature),tags.join("·")].filter(Boolean).join(" · ");
+  if (tags.length) {const label=document.createElement("span");label.className="ty-rule-tags";label.textContent=tags.join("·");tile.appendChild(label);}
 
   const img = document.createElement("img");
   img.className = "card-art";
+  img.decoding = "async";
   img.src = resolveCardArtUrl(card.name, card.nature);
   img.alt = cardLabel(card.name, card.nature);
   tile.appendChild(img);
+  const caption = document.createElement("span");
+  caption.className = "ty-card-caption";
+  caption.textContent = card.viewAs ? "视为"+cardLabel(card.viewAs,card.viewAsNature) : cardLabel(card.name, card.nature);
+  if (card.viewAs) tile.title+=" · "+caption.textContent;
+  tile.appendChild(caption);
 
   const corner = document.createElement("div");
   corner.className = "suit-num";
@@ -182,7 +212,7 @@ function formatChineseChoiceLabel(raw: string): string {
     .replace(/\(SHU /g, "(蜀 ")
     .replace(/\(WU /g, "(吴 ")
     .replace(/\(QUN /g, "(群 ")
-    .replace(/\(SHEN /g, "(神 ");
+    .replace(/\(SHEN /g, "(神 ").replace(/\(JIN /g,"(晋 ");
 }
 
 export function renderBattlefieldView(
@@ -192,14 +222,21 @@ export function renderBattlefieldView(
   recentEvents: VisualEvent[],
   callbacks: BattlefieldCallbacks
 ): HTMLElement {
-  container.innerHTML = "";
-
-  const wrap = document.createElement("div");
+  if (activeGame !== state.gameId) {
+    privateGuesses.clear(); draft.bind(null); activeGame = state.gameId; logDrawerOpen = false;
+  }
+  draft.bind(pendingChoice);
+  const existing = container.querySelector<HTMLElement>("#arena");
+  const wrap = existing?.parentElement ?? document.createElement("div");
   wrap.className = "battlefield-wrap";
   const bgIndex = currentBackgroundIndex();
   wrap.style.setProperty("--battlefield-bg", `url("${BATTLEFIELD_BACKGROUNDS[bgIndex]!.url}")`);
 
-  const arena = document.createElement("div");
+  const arena = existing ?? document.createElement("div");
+  // Keep the WebGL context and running overlay effects when applying a new snapshot.
+  for (const child of [...arena.children]) {
+    if (!child.matches(".ty-spine-canvas,.target-lines-svg,.fx-skill-banner,.ty-bg-toast")) child.remove();
+  }
   arena.id = "arena";
   arena.className = "decadeUI";
   arena.dataset.layout = "nova";
@@ -278,6 +315,12 @@ export function renderBattlefieldView(
   // ==================== CENTER PLAY ZONE ====================
   const centerZone = document.createElement("div");
   centerZone.className = "ty-center-zone";
+  const active = state.players.find(p=>p.playerId===state.currentPlayerId);
+  const statusLine=document.createElement("div");statusLine.className="table-turn-label";
+  statusLine.textContent=state.phase==="chooseCharacter" ? "准备开局 · 选将" : state.phase==="gameOver" ? "本局结算" :
+    active ? (active.playerId===state.viewerPlayerId ? "你的回合" : (CHAR_ZH[active.character??""]??active.nickname)+"的回合") : "等待开局";
+  centerZone.appendChild(statusLine);
+
 
   const phaseImgSrc = PHASE_IMG[state.phase];
   if (phaseImgSrc) {
@@ -300,8 +343,27 @@ export function renderBattlefieldView(
   const seatsLayer = document.createElement("div");
   seatsLayer.className = "ty-seats-layer";
 
-  const selectedCardIds = new Set<string>();
-  const selectedTargetIds = new Set<string>();
+  const selectedCardIds = draft.cards;
+  const selectedTargetIds = draft.targets;
+  let refreshConfirmation = () => {};
+  function refreshSelections(): void {
+    arena.querySelectorAll<HTMLElement>("[data-choice-card]").forEach((el) => {
+      const yes = selectedCardIds.has(el.dataset.choiceCard!);
+      if (yes && (pendingChoice?.selectCardRange?.[1]??0)>1) el.dataset.pickOrder=String([...selectedCardIds].indexOf(el.dataset.choiceCard!)+1);
+      else delete el.dataset.pickOrder;
+      el.classList.toggle("selected", yes); el.setAttribute("aria-pressed", String(yes));
+    });
+    arena.querySelectorAll<HTMLElement>(".selectable-target").forEach((el) => {
+      const yes = selectedTargetIds.has(el.dataset.playerId!);
+      el.classList.toggle("selected-target", yes); el.setAttribute("aria-pressed", String(yes));
+    });
+    refreshConfirmation();
+  }
+  function bindCard(el: HTMLElement, id: string, max: number): void {
+    el.dataset.choiceCard = id;
+    makeActionable(el, el.title);
+    el.onclick = () => { draft.toggle(selectedCardIds, id, max); refreshSelections(); };
+  }
 
   const myIndex = Math.max(
     0,
@@ -315,6 +377,9 @@ export function renderBattlefieldView(
 
     const seat = document.createElement("div");
     seat.className = `player ty-seat${p.isCurrentTurn ? " current-turn" : ""}${!p.alive ? " dead" : ""}${p.jiuActive ? " is-jiu-active" : ""}`;
+    if (p.playerId===state.viewerPlayerId) {
+      const badge=document.createElement("span");badge.className="ty-own-seat";badge.textContent="我";seat.appendChild(badge);
+    }
     seat.dataset.position = String(p.seatIndex);
     seat.dataset.relPos = String(relPos);
     seat.dataset.playerId = p.playerId;
@@ -376,6 +441,10 @@ export function renderBattlefieldView(
       const dot = document.createElement("div");
       dot.className = `hp-magatama ${tier}`;
       hpWrap.appendChild(dot);
+    }
+    if (p.hujia > 0) {
+      const shield = document.createElement("span"); shield.className = "ty-shield";
+      shield.textContent = "盾" + p.hujia; shield.title = "护甲 " + p.hujia; hpWrap.appendChild(shield);
     }
     seat.appendChild(hpWrap);
 
@@ -462,12 +531,12 @@ export function renderBattlefieldView(
       for (const j of p.judges) {
         const jImg = document.createElement("img");
         jImg.src =
-          j.name === "lebu"
+          (j.viewAs ?? j.name) === "lebu"
             ? `${TEN_YEAR}/assets/image/lebu.png`
-            : j.name === "bingliang"
+            : (j.viewAs ?? j.name) === "bingliang"
               ? `${TEN_YEAR}/assets/image/bingliang.png`
               : `${TEN_YEAR}/assets/image/shandian.png`;
-        jImg.title = cardLabel(j.name);
+        jImg.title = cardLabel(j.viewAs ?? j.name);
         jRow.appendChild(jImg);
       }
       seat.appendChild(jRow);
@@ -490,19 +559,10 @@ export function renderBattlefieldView(
     // 10. Target selection binding
     if (pendingChoice?.candidateTargetIds?.includes(p.playerId)) {
       seat.classList.add("selectable-target");
+      makeActionable(seat, `选择目标：${p.nickname}`);
       seat.onclick = () => {
-        if (selectedTargetIds.has(p.playerId)) {
-          selectedTargetIds.delete(p.playerId);
-          seat.classList.remove("selected-target");
-        } else {
-          const maxT = pendingChoice.selectTargetRange?.[1] ?? 1;
-          if (maxT === 1) {
-            selectedTargetIds.clear();
-            seatsLayer.querySelectorAll(".selected-target").forEach((el) => el.classList.remove("selected-target"));
-          }
-          selectedTargetIds.add(p.playerId);
-          seat.classList.add("selected-target");
-        }
+        draft.toggle(selectedTargetIds, p.playerId, pendingChoice.selectTargetRange?.[1] ?? 1);
+        refreshSelections();
       };
     }
 
@@ -552,7 +612,7 @@ export function renderBattlefieldView(
     ((pendingChoice.buttons && pendingChoice.buttons.length > 0) ||
       (pendingChoice.kind === "chooseCard" &&
         pendingChoice.candidateCards &&
-        pendingChoice.candidateCards.some((c) => !state.myHand.some((h) => h.cardId === c.cardId))));
+        pendingChoice.candidateCards.some((c) => ![...state.myHand,...state.myStoredCards??[]].some((h) => h.cardId === c.cardId))));
 
   const ctrlBar = document.createElement("div");
   ctrlBar.className = "ss-controls-bar";
@@ -560,6 +620,7 @@ export function renderBattlefieldView(
   if (pendingChoice && !hasModalChoice) {
     const promptEl = document.createElement("div");
     promptEl.className = "ss-prompt-banner";
+    promptEl.setAttribute("role", "status");
     promptEl.textContent = pendingChoice.prompt;
     ctrlBar.appendChild(promptEl);
 
@@ -585,6 +646,7 @@ export function renderBattlefieldView(
       okBtn.type = "button";
       okBtn.className = "ss-ctrl-btn";
       okBtn.textContent = "确定";
+      refreshConfirmation = () => { okBtn.disabled = !draft.ready(pendingChoice); };
       okBtn.onclick = () =>
         callbacks.onSubmitChoice({
           choiceId: pendingChoice.choiceId,
@@ -611,7 +673,10 @@ export function renderBattlefieldView(
   } else if (state.phase === "gameOver") {
     const promptEl = document.createElement("div");
     promptEl.className = "ss-prompt-banner";
-    promptEl.textContent = "本局已结束";
+    const result = state.winner === "zhu" ? "主忠方获胜" : state.winner === "fan" ? "反贼方获胜" :
+      state.winner === "nei" ? "内奸获胜" : state.winner === "draw" ? "平局" : "对局中断";
+    promptEl.setAttribute("role", "status");
+    promptEl.textContent = `本局已结束 · ${result}`;
     ctrlBar.appendChild(promptEl);
   }
   arena.appendChild(ctrlBar);
@@ -664,7 +729,8 @@ export function renderBattlefieldView(
   const displayHand = autoSortEnabled ? sortCards(state.myHand) : state.myHand;
   const hasCardPrompt = Boolean(pendingChoice?.candidateCardIds && !hasModalChoice);
 
-  for (const card of displayHand) {
+  const inOx = new Set(state.myStoredCards?.map(c=>c.cardId));
+  for (const card of [...displayHand,...state.myStoredCards??[]]) {
     const isSelectable = Boolean(
       hasCardPrompt && pendingChoice?.candidateCardIds?.includes(card.cardId)
     );
@@ -673,21 +739,10 @@ export function renderBattlefieldView(
       isSelectable ? "selectable" : hasCardPrompt ? "dimmed" : ""
     );
 
+    if (inOx.has(card.cardId)) { tile.classList.add("ty-stored-card"); tile.title += " · 木牛中的牌"; }
     if (isSelectable) {
-      tile.onclick = () => {
-        if (selectedCardIds.has(card.cardId)) {
-          selectedCardIds.delete(card.cardId);
-          tile.classList.remove("selected");
-        } else {
-          const maxC = pendingChoice?.selectCardRange?.[1] ?? 1;
-          if (maxC === 1) {
-            selectedCardIds.clear();
-            handTray.querySelectorAll(".selected").forEach((el) => el.classList.remove("selected"));
-          }
-          selectedCardIds.add(card.cardId);
-          tile.classList.add("selected");
-        }
-      };
+      bindCard(tile, card.cardId, pendingChoice?.selectCardRange?.[1] ?? 1);
+
     }
     handTray.appendChild(tile);
   }
@@ -697,6 +752,8 @@ export function renderBattlefieldView(
   const sortBtn = document.createElement("button");
   sortBtn.type = "button";
   sortBtn.className = `ss-sort-btn${autoSortEnabled ? "" : " off"}`;
+  sortBtn.setAttribute("aria-label", "自动理牌");
+  sortBtn.setAttribute("aria-pressed", String(autoSortEnabled));
   sortBtn.title = autoSortEnabled ? "自动理牌：开" : "自动理牌：关";
   sortBtn.onclick = () => {
     autoSortEnabled = !autoSortEnabled;
@@ -713,6 +770,9 @@ export function renderBattlefieldView(
 
     const dialog = document.createElement("div");
     dialog.className = "ty-dialog";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-label", pendingChoice.prompt);
 
     const title = document.createElement("div");
     title.className = "ty-dialog-title";
@@ -727,12 +787,14 @@ export function renderBattlefieldView(
         if (b.kind === "character" && b.characterId) {
           const opt = document.createElement("div");
           opt.className = "ty-char-option";
+          makeActionable(opt, b.label);
           opt.appendChild(createPortrait(b.characterId, "char-pic"));
           const meta = document.createElement("div");
           meta.className = "char-meta";
           const formatted = formatChineseChoiceLabel(b.label);
           const [zhTitle, sub] = formatted.split(" (");
-          meta.innerHTML = `${zhTitle ?? CHAR_ZH[b.characterId] ?? b.characterId}${sub ? `<small>(${sub}</small>` : ""}`;
+          meta.textContent = zhTitle ?? CHAR_ZH[b.characterId] ?? b.characterId;
+          if (sub) { const small = document.createElement("small"); small.textContent = "(" + sub; meta.appendChild(small); }
           opt.appendChild(meta);
           opt.onclick = () =>
             callbacks.onSubmitChoice({
@@ -744,6 +806,7 @@ export function renderBattlefieldView(
         } else if (b.card) {
           const tile = createCardElement(b.card, "selectable");
           tile.style.marginLeft = "0";
+          makeActionable(tile, b.label);
           tile.onclick = () =>
             callbacks.onSubmitChoice({
               choiceId: pendingChoice.choiceId,
@@ -772,15 +835,20 @@ export function renderBattlefieldView(
       for (const c of pendingChoice.candidateCards) {
         const tile = createCardElement(c, "selectable");
         tile.style.marginLeft = "0";
-        tile.onclick = () =>
-          callbacks.onSubmitChoice({
-            choiceId: pendingChoice.choiceId,
-            confirmed: true,
-            cardIds: [c.cardId],
-          });
+        if (pendingChoice.candidateCardIds?.includes(c.cardId)) bindCard(tile, c.cardId, pendingChoice.selectCardRange?.[1] ?? 1);
+        else { tile.classList.remove("selectable"); tile.setAttribute("aria-disabled","true"); }
         grid.appendChild(tile);
       }
       dialog.appendChild(grid);
+      const ok = document.createElement("button");
+      ok.type = "button"; ok.className = "ss-ctrl-btn";
+      refreshConfirmation = () => {
+        const [min, max] = pendingChoice.selectCardRange ?? [1, 1];
+        ok.disabled = !draft.ready(pendingChoice);
+        ok.textContent = `确定 · ${selectedCardIds.size}/${min === max ? String(max) : min + "–" + max}`;
+      };
+      ok.onclick = () => callbacks.onSubmitChoice({ choiceId: pendingChoice.choiceId, confirmed: true, cardIds: [...selectedCardIds] });
+      dialog.appendChild(ok);
     }
 
     if (!pendingChoice.forced) {
@@ -800,7 +868,7 @@ export function renderBattlefieldView(
     arena.appendChild(backdrop);
   }
 
-  wrap.appendChild(arena);
-  container.appendChild(wrap);
+  if (!existing) { wrap.appendChild(arena); container.replaceChildren(wrap); }
+  refreshSelections();
   return arena;
 }

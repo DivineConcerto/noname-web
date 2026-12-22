@@ -1,5 +1,5 @@
 import type { ChoiceRequest, ChoiceResponse } from "@noname/protocol";
-import type { CardEntity, PlayerEntity } from "../runtime/entities.js";
+import { CardEntity, type PlayerEntity } from "../runtime/entities.js";
 import type { MatchEngineApi } from "../skill/types.js";
 
 const CARD_KEEP_VALUE: Record<string, number> = {
@@ -325,7 +325,10 @@ export class IdentityAI {
     request: ChoiceRequest,
     match: MatchEngineApi
   ): ChoiceResponse {
-    const hand = player.getCards("h");
+    const hand = player.cardsForPlay().map(c=>{
+      const snap=player.cardForOwner(c);
+      return snap.viewAs ? new CardEntity({...snap,name:snap.viewAs,nature:snap.viewAsNature,type:snap.viewAs==="sha"?"basic":c.type}) : c;
+    });
     const allowedCardIds = new Set(request.candidateCardIds ?? []);
     const usableCards = hand.filter((c) => allowedCardIds.has(c.cardId));
 

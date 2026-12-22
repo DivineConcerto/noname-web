@@ -24,16 +24,9 @@ export const SHEN_SKILLS: SkillDefinition[] = [
   {
     id: "wushen",
     name: "武神",
-    description: "锁定技，你的红桃手牌视为【杀】；你使用红桃【杀】无距离与次数限制。",
-    forced: true,
-    enable: ["phaseUse", "chooseToUse", "chooseToRespond"],
-    viewAs: { name: "sha" },
-    selectCard: [1, 1],
-    filterCard: (card) => card.suit === "heart",
-    mod: {
-      targetInRange: (card) => card.name === "sha" && card.suit === "heart",
-      cardUsable: (cardName, _player, current) => (cardName === "sha" ? current + 1 : current),
-    },
+    description: "锁定技，你的红桃牌视为无属性【杀】；使用红桃【杀】无距离和次数限制，也不能被响应。",
+    forced:true,
+    mod:{targetInRange:card=>card.name==="sha" && card.suit==="heart"},
   },
   {
     id: "wuhun",
@@ -88,7 +81,7 @@ export const SHEN_SKILLS: SkillDefinition[] = [
   {
     id: "gongxin",
     name: "攻心",
-    description: "出牌阶段限一次，你可以观看一名其他角色的手牌并弃置其中一张红桃牌。",
+    description: "出牌阶段限一次，你可以观看一名其他角色的手牌，可将其中一张红桃牌弃置或置于牌堆顶。",
     enable: ["phaseUse"],
     usable: 1,
     canActivate: (match, player) => match.alivePlayers.some((p) => p !== player && p.getCards("h").length > 0),
@@ -98,10 +91,7 @@ export const SHEN_SKILLS: SkillDefinition[] = [
       if (targets.length !== 1) return;
       match.incrementSkillUsage(player, "gongxin");
       const t = targets[0]!;
-      const hearts = t.getCards("h").filter((c) => c.suit === "heart");
-      if (hearts.length > 0) {
-        await match.discard(t, [hearts[0]!]);
-      }
+      await match.inspectHandForGongxin(player,t);
     },
   },
 
@@ -111,10 +101,13 @@ export const SHEN_SKILLS: SkillDefinition[] = [
     name: "琴音",
     description: "弃牌阶段结束时，若你本阶段弃置了至少两张手牌，你可以令所有角色各失去1点体力或各回复1点体力。",
     trigger: { player: "phaseDiscardEnd" },
-    filter: (_match, _event, player) => player.hp <= 2,
-    content: async (match, _event, player) => {
-      for (const p of match.alivePlayers) {
-        if (p.hp < p.maxHp) await match.recover(p, 1, player);
+    filter:(match,_event,player)=>(match.getTurnFlag<number>(player,"phaseDiscardCount")??0)>=2,
+    content:async(match,_event,player)=>{
+      const choice=await match.askChooseControl(player,["各回复1点体力","各失去1点体力"],"【琴音】选择所有存活角色受到的效果");
+      for(const p of [...match.alivePlayers]) {
+        if (!p.alive || match.gameOver) continue;
+        if(choice==="各回复1点体力") await match.recover(p,1);
+        else if (choice==="各失去1点体力") await match.loseHp(p,1);
       }
     },
   },

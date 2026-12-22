@@ -9,11 +9,11 @@ type CardLike = { name?: string; type?: string; suit?: string; nature?: string }
  */
 export const CLAN_CHARACTERS: CharacterDefinition[] = [
   { id: "clan_zhongyao", zhName: "族钟繇", group: "wei", hp: 3, maxHp: 3, sex: "male", skills: ["clan_zuoding", "clan_huomo"] },
-  { id: "clan_zhonghui", zhName: "族钟会", group: "wei", hp: 3, maxHp: 3, sex: "male", skills: ["clan_yuzhi", "clan_xieshu"] },
+  { id: "clan_zhonghui", zhName: "族钟会", group: "wei", hp: 3, maxHp: 4, sex: "male", skills: ["clan_yuzhi", "clan_xieshu"] },
   { id: "clan_zhongyu", zhName: "族钟毓", group: "wei", hp: 3, maxHp: 3, sex: "male", skills: ["clan_jiejian", "clan_huanghan"] },
-  { id: "clan_zhongyan", zhName: "族钟琰", group: "wei", hp: 3, maxHp: 3, sex: "female", skills: ["clan_guangu", "clan_xiaoyong"] },
+  { id: "clan_zhongyan", zhName: "族钟琰", group: "jin", hp: 3, maxHp: 3, sex: "female", skills: ["clan_guangu", "clan_xiaoyong"] },
   { id: "clan_xunyou", zhName: "族荀攸", group: "wei", hp: 3, maxHp: 3, sex: "male", skills: ["clan_baichu", "clan_qice"] },
-  { id: "clan_xunyu", zhName: "族荀彧", group: "wei", hp: 3, maxHp: 3, sex: "male", skills: ["clan_zhinang", "clan_dinghan"] },
+  { id: "clan_xunyu", zhName: "族荀彧", group: "qun", hp: 3, maxHp: 3, sex: "male", skills: ["clan_zhinang", "clan_dinghan"] },
   { id: "clan_xunshu", zhName: "族荀淑", group: "qun", hp: 3, maxHp: 3, sex: "male", skills: ["clan_shenjun", "clan_balong"] },
   { id: "clan_xuncai", zhName: "族荀采", group: "qun", hp: 3, maxHp: 3, sex: "female", skills: ["clan_lieshi", "clan_dianzhan"] },
   { id: "clan_xuncan", zhName: "族荀粲", group: "wei", hp: 3, maxHp: 3, sex: "male", skills: ["clan_yunshen", "clan_shangshen"] },
@@ -22,7 +22,7 @@ export const CLAN_CHARACTERS: CharacterDefinition[] = [
   { id: "clan_wuban", zhName: "族吴班", group: "shu", hp: 4, maxHp: 4, sex: "male", skills: ["clan_zhanding", "clan_muyin"] },
   { id: "clan_wukuang", zhName: "族吴匡", group: "qun", hp: 4, maxHp: 4, sex: "male", skills: ["clan_lianzhu", "clan_muyin"] },
   { id: "clan_wangyun", zhName: "族王允", group: "qun", hp: 3, maxHp: 3, sex: "male", skills: ["clan_jiexuan", "clan_mingjie"] },
-  { id: "clan_wanghun", zhName: "族王浑", group: "wei", hp: 3, maxHp: 3, sex: "male", skills: ["clan_fuxun", "clan_chenya"] },
+  { id: "clan_wanghun", zhName: "族王浑", group: "jin", hp: 3, maxHp: 3, sex: "male", skills: ["clan_fuxun", "clan_chenya"] },
   { id: "clan_wanglun", zhName: "族王沦", group: "wei", hp: 3, maxHp: 3, sex: "male", skills: ["clan_qiuxin", "clan_jianyuan"] },
   { id: "clan_hanshao", zhName: "族韩韶", group: "qun", hp: 3, maxHp: 3, sex: "male", skills: ["clan_fangzhen", "clan_liuju"] },
   { id: "clan_hanrong", zhName: "族韩融", group: "qun", hp: 3, maxHp: 3, sex: "male", skills: ["clan_lianhe", "clan_huanjia"] },

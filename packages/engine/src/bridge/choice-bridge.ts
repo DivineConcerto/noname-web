@@ -7,6 +7,7 @@ export interface ChoiceBridgeOptions {
   dispatchToHuman: HumanChoiceDispatcher;
   solveForAI?: AIChoiceSolver;
   defaultTimeoutMs?: number;
+  onChoiceClosed?: (playerId: string, choiceId: string) => void;
 }
 
 interface PendingChoice {
@@ -103,6 +104,7 @@ export function validateChoiceResponse(
     if (selected.length < min || selected.length > max) {
       return { valid: false, reason: `button selection count must be between ${min} and ${max}` };
     }
+    if (new Set(selected).size !== selected.length) return { valid: false, reason: "duplicate button selection" };
     const allowed = new Set((request.buttons ?? []).filter((b) => !b.disabled).map((b) => b.id));
     for (const id of selected) {
       if (!allowed.has(id)) {
@@ -131,9 +133,11 @@ export class ChoiceBridge {
   private readonly dispatchToHuman: HumanChoiceDispatcher;
   private readonly solveForAI: AIChoiceSolver;
   private readonly defaultTimeoutMs: number;
+  private readonly onChoiceClosed?: ChoiceBridgeOptions["onChoiceClosed"];
 
   constructor(options: ChoiceBridgeOptions) {
     this.dispatchToHuman = options.dispatchToHuman;
+    this.onChoiceClosed = options.onChoiceClosed;
     this.solveForAI = options.solveForAI ?? defaultFallbackChoice;
     this.defaultTimeoutMs = options.defaultTimeoutMs ?? 20_000;
   }
@@ -161,8 +165,7 @@ export class ChoiceBridge {
 
     return await new Promise<ChoiceResponse>((resolve) => {
       const timer = setTimeout(() => {
-        this.pending.delete(request.choiceId);
-        resolve(defaultFallbackChoice(request));
+        this.close(request.choiceId, defaultFallbackChoice(request));
       }, timeoutMs);
 
       this.pending.set(request.choiceId, {
@@ -172,7 +175,10 @@ export class ChoiceBridge {
         timer,
       });
 
-      void Promise.resolve(this.dispatchToHuman(request.playerId, request));
+      // Dispatch can fail when the socket is torn down mid-prompt.
+      const fallback = () => this.close(request.choiceId, defaultFallbackChoice(request));
+      try { Promise.resolve(this.dispatchToHuman(request.playerId, request)).catch(fallback); }
+      catch { fallback(); }
     });
   }
 
@@ -193,9 +199,7 @@ export class ChoiceBridge {
       return { accepted: false, reason: validation.reason };
     }
 
-    clearTimeout(entry.timer);
-    this.pending.delete(response.choiceId);
-    entry.resolve(response);
+    this.close(response.choiceId, response);
     return { accepted: true };
   }
 
@@ -208,11 +212,22 @@ export class ChoiceBridge {
     return null;
   }
 
-  cancelAll(): void {
-    for (const [id, entry] of this.pending.entries()) {
-      clearTimeout(entry.timer);
-      this.pending.delete(id);
-      entry.resolve(defaultFallbackChoice(entry.request));
+  private close(id: string, response: ChoiceResponse): void {
+    const entry = this.pending.get(id);
+    if (!entry) return;
+    clearTimeout(entry.timer);
+    this.pending.delete(id);
+    entry.resolve(response);
+    this.onChoiceClosed?.(entry.playerId, id);
+  }
+
+  cancelForPlayer(playerId: string): void {
+    for (const [id, entry] of this.pending) {
+      if (entry.playerId === playerId) this.close(id, defaultFallbackChoice(entry.request));
     }
+  }
+
+  cancelAll(): void {
+    for (const [id, entry] of this.pending) this.close(id, defaultFallbackChoice(entry.request));
   }
 }

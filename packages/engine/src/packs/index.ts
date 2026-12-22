@@ -1,8 +1,10 @@
+import {createFullYingbianDeck} from "./cards/yingbian-full.js";
+export {YINGBIAN_161_DECK} from "./cards/yingbian-full.js";
 import type { CardEntity } from "../runtime/entities.js";
 import type { SkillDefinition } from "../skill/types.js";
 import {
   createExtraDeck,
-  EXTRA_52_DECK,
+  EXTRA_52_DECK, EXTRA_53_DECK,
   EXTRA_CARD_META,
   EXTRA_EQUIP_SKILLS,
 } from "./cards/extra.js";
@@ -124,6 +126,7 @@ export const ALL_SKILL_INFO: Record<string, { name: string; desc: string }> = Ob
 
 export function buildDeck(enabledCardPacks: string[] = ["standard", "extra"]): CardEntity[] {
   const packs = enabledCardPacks.length > 0 ? enabledCardPacks : ["standard"];
+  if (packs.includes("yingbian-full")) return createFullYingbianDeck(ALL_CARD_META);
   const deck: CardEntity[] = [];
   if (packs.includes("standard")) {
     deck.push(...createStandardDeck());
@@ -178,7 +181,7 @@ export function getAnyCardZhName(name: string): string {
 
 export {
   STANDARD_108_DECK,
-  EXTRA_52_DECK,
+  EXTRA_52_DECK, EXTRA_53_DECK,
   YINGBIAN_40_DECK,
   STANDARD_CARD_META,
   EXTRA_CARD_META,

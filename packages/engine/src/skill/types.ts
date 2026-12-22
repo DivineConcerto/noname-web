@@ -91,6 +91,11 @@ export interface MatchEngineApi {
     cardName: "sha" | "shan" | "tao",
     prompt: string
   ): Promise<{ responded: boolean; card?: CardEntity; rawCards?: CardEntity[] }>;
+  storeInWoodenOx(player:PlayerEntity): Promise<void>;
+  equipCard(player: PlayerEntity, card: CardEntity, from?: PlayerEntity): Promise<void>;
+  arrangeTopAndBottom(player: PlayerEntity, count:number, title:string): Promise<void>;
+  inspectHandForGongxin(player:PlayerEntity, target:PlayerEntity): Promise<void>;
+  retrial(player:PlayerEntity,event:GameEvent,replacement:CardEntity,takeOld:boolean): Promise<void>;
   peekDrawPile(count: number): CardEntity[];
   putOnDrawPileTop(cards: CardEntity[]): void;
   putOnDrawPileBottom(cards: CardEntity[]): void;

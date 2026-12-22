@@ -57,7 +57,7 @@ export function renderAuthView(
     userLabel.textContent = "用户名";
     const userInput = document.createElement("input");
     userInput.type = "text";
-    userInput.required = true;
+    userInput.required = true; userInput.id = "auth-user"; userLabel.htmlFor = userInput.id; userInput.autocomplete = "username";
     userInput.placeholder = "3-24 位字母、数字或下划线";
     userGroup.append(userLabel, userInput);
     form.appendChild(userGroup);
@@ -70,7 +70,7 @@ export function renderAuthView(
       nickLabel.textContent = "游戏昵称";
       nickInput = document.createElement("input");
       nickInput.type = "text";
-      nickInput.required = true;
+      nickInput.required = true; nickInput.id = "auth-nick"; nickLabel.htmlFor = nickInput.id; nickInput.setAttribute("autocomplete","nickname");
       nickInput.placeholder = "局内显示名称";
       nickGroup.append(nickLabel, nickInput);
       form.appendChild(nickGroup);
@@ -82,13 +82,13 @@ export function renderAuthView(
     passLabel.textContent = "密码";
     const passInput = document.createElement("input");
     passInput.type = "password";
-    passInput.required = true;
+    passInput.required = true; passInput.id = "auth-pass"; passLabel.htmlFor = passInput.id; passInput.autocomplete = mode === "login" ? "current-password" : "new-password";
     passInput.placeholder = "至少 6 位字符";
     passGroup.append(passLabel, passInput);
     form.appendChild(passGroup);
 
     const errDiv = document.createElement("div");
-    errDiv.className = "form-error";
+    errDiv.className = "form-error"; errDiv.setAttribute("role","alert");
     errDiv.textContent = errorText;
     form.appendChild(errDiv);
 
@@ -123,7 +123,8 @@ export function renderAuthView(
       } catch (err) {
         errorText = err instanceof Error ? err.message : "操作失败";
         busy = false;
-        render();
+        submitBtn.disabled = false;
+        errDiv.textContent = errorText;
       }
     };
 

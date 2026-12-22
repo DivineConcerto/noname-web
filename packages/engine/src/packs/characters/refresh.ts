@@ -22,7 +22,7 @@ export const REFRESH_CHARACTERS: CharacterDefinition[] = [
   { id: "re_huanggai", zhName: "界黄盖", sex: "male", group: "wu", hp: 4, skills: ["re_kurou", "zhaxiang"] },
   { id: "re_zhouyu", zhName: "界周瑜", sex: "male", group: "wu", hp: 3, skills: ["re_yingzi", "fanjian"] },
   { id: "re_luxun", zhName: "界陆逊", sex: "male", group: "wu", hp: 3, skills: ["qianxun", "re_lianying"] },
-  { id: "re_lvbu", zhName: "界吕布", sex: "male", group: "qun", hp: 4, skills: ["wushuang", "liyu"] },
+  { id: "re_lvbu", zhName: "界吕布", sex: "male", group: "qun", hp: 5, maxHp: 5, skills: ["wushuang", "liyu"] },
   { id: "re_huatuo", zhName: "界华佗", sex: "male", group: "qun", hp: 3, skills: ["qingnang", "jijiu"] },
   { id: "re_diaochan", zhName: "界貂蝉", sex: "female", group: "qun", hp: 3, skills: ["lijian", "re_biyue"] },
 ];
@@ -67,11 +67,7 @@ export const REFRESH_SKILLS: SkillDefinition[] = [
     content: async (match, event, player) => {
       const chosen = await match.askChooseCard(player, player.getCards("he"), [1, 1], "【界鬼才】选择一张牌替换当前判定牌", false);
       if (chosen.length !== 1) return;
-      const oldJudge = event.judgeCard as CardEntity | undefined;
-      const processingParent = oldJudge?.parentNode ?? null;
-      if (oldJudge) await match.discard(player, [oldJudge]);
-      event.judgeCard = chosen[0]!;
-      if (processingParent) processingParent.appendChild(chosen[0]!);
+      await match.retrial(player,event,chosen[0]!,false);
     },
   },
   {

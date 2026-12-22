@@ -228,7 +228,13 @@ export class GameContext {
     return [...(this.triggerHooks.get(triggerName) ?? [])];
   }
 
+  recordEvent(event: GameEvent): void {
+    if (this.eventHistory.length >= 1024) this.eventHistory.splice(0, 256);
+    this.eventHistory.push(event);
+  }
+
   emitVisualEvent(event: VisualEvent): void {
+    if (this.visualEvents.length >= 2048) this.visualEvents.splice(0, 512);
     this.visualEvents.push(event);
     this.onVisualEvent?.(event);
   }

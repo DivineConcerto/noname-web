@@ -6,11 +6,11 @@ import type { CharacterDefinition } from "./standard.js";
 export const LIN_CHARACTERS: CharacterDefinition[] = [
   { id: "xuhuang", zhName: "徐晃", sex: "male", group: "wei", hp: 4, skills: ["duanliang"] },
   { id: "caopi", zhName: "曹丕", sex: "male", group: "wei", hp: 3, skills: ["xingshang", "fangzhu", "songwei"], isZhugong: true },
-  { id: "menghuo", zhName: "孟获", sex: "male", group: "shu", hp: 4, skills: ["huoshou", "zaiqi"] },
+  { id: "menghuo", zhName: "孟获", sex: "male", group: "shu", hp: 4, isZhugong: true, skills: ["huoshou", "zaiqi"] },
   { id: "zhurong", zhName: "祝融", sex: "female", group: "shu", hp: 4, skills: ["juxiang", "lieren"] },
   { id: "sunjian", zhName: "孙坚", sex: "male", group: "wu", hp: 4, skills: ["yinghun"] },
   { id: "lusu", zhName: "鲁肃", sex: "male", group: "wu", hp: 3, skills: ["haoshi", "dimeng"] },
-  { id: "dongzhuo", zhName: "董卓", sex: "male", group: "qun", hp: 8, skills: ["jiuchi", "roulin", "benghuai"] },
+  { id: "dongzhuo", zhName: "董卓", sex: "male", group: "qun", hp: 8, isZhugong: true, skills: ["jiuchi", "roulin", "benghuai"] },
   { id: "jiaxu", zhName: "贾诩", sex: "male", group: "qun", hp: 3, skills: ["wansha", "luanwu", "weimu"] },
 ];
 

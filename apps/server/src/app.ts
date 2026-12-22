@@ -4,7 +4,9 @@ import cors from "@fastify/cors";
 import websocket from "@fastify/websocket";
 import { LoginRequestSchema, RegisterRequestSchema } from "@noname/protocol";
 import { registerAssetRoutes, registerWebDistRoutes, type AssetRoots } from "./assets.js";
-import { AuthError, AuthService } from "./auth.js";
+import { buildAudioCatalog } from "./audio-catalog.js";
+import { getAssetRoots } from "./asset-roots.js";
+import { AuthError, AuthService, getAuthSecret } from "./auth.js";
 import { openDatabase, type AppDatabase } from "./db.js";
 import { RoomManager } from "./room-manager.js";
 import { registerWsRoute, WsHub } from "./ws-handler.js";
@@ -32,37 +34,53 @@ export async function createServer(options: ServerOptions = {}): Promise<ServerB
     process.env.NONAME_DB_PATH ??
     path.resolve(process.cwd(), "data/noname.db");
 
-  const assetRoots: AssetRoots = options.assetRoots ?? {
-    beautifyRoot: process.env.BEAUTIFY_DIR ?? process.env.NONAME_BEAUTIFY_ROOT ?? "/workspace/refs/noname-for-dummies",
-    coreRoot: process.env.CORE_DIR ?? process.env.NONAME_CORE_ROOT ?? "/workspace/refs/noname/apps/core",
-  };
+  const assetRoots: AssetRoots = options.assetRoots ?? getAssetRoots();
 
   const webDistRoot =
     options.webDistRoot ??
     path.resolve(import.meta.dirname, "../../web/dist");
 
+  const secret = getAuthSecret(options.authSecret ?? process.env.JWT_SECRET ?? process.env.NONAME_AUTH_SECRET);
   const database = openDatabase(dbPath);
-  const authService = new AuthService(
-    database.db,
-    options.authSecret ?? process.env.JWT_SECRET ?? process.env.NONAME_AUTH_SECRET
-  );
+  const authService = new AuthService(database.db, secret);
   const hub = new WsHub();
+  // Preserve order but amortize JSON serialization and WebSocket frames for a burst of visual events.
+  const outbound = new Map<string, { events: import("@noname/protocol").VisualEvent[]; timer: ReturnType<typeof setImmediate> }>();
+  function flushEvents(roomId: string): void {
+    const batch = outbound.get(roomId);
+    if (!batch) return;
+    clearImmediate(batch.timer); outbound.delete(roomId);
+    hub.broadcastUsers(roomManager.getRoomHumanUserIds(roomId), { type:"game:events",payload:{ roomId,events:batch.events } });
+  }
   const roomManager = new RoomManager({
-    onChoiceRequest: (_roomId, playerId, request) => {
+    onRoomExpired:roomId=>{
+      const batch=outbound.get(roomId);
+      if(batch) clearImmediate(batch.timer);
+      outbound.delete(roomId);
+      hub.broadcastAll({type:"lobby:list",payload:{rooms:roomManager.listRooms()}});
+    },
+    onChoiceClosed: (roomId, userId, choiceId) => {
+      hub.sendToUser(userId, { type: "game:choice_closed", payload: { roomId, choiceId } });
+    },
+    onChoiceRequest: (roomId, playerId, request) => {
+      flushEvents(roomId);
       hub.sendToUser(playerId, { type: "game:choice_request", payload: request });
     },
     onVisualEvent: (roomId, event) => {
-      hub.broadcastUsers(roomManager.getRoomHumanUserIds(roomId), {
-        type: "game:events",
-        payload: { roomId, events: [event] },
-      });
+      const current = outbound.get(roomId);
+      if (current) {
+        current.events.push(event);
+        if (current.events.length >= 48) flushEvents(roomId);
+      } else outbound.set(roomId, {events:[event],timer:setImmediate(() => flushEvents(roomId))});
     },
-    onStateBroadcast: (_roomId, statesByUser) => {
+    onStateBroadcast: (roomId, statesByUser) => {
+      flushEvents(roomId);
       for (const [uid, state] of statesByUser.entries()) {
         hub.sendToUser(uid, { type: "game:state", payload: state });
       }
     },
     onRoomFinished: (roomId, room) => {
+      flushEvents(roomId);
       hub.broadcastUsers(roomManager.getRoomHumanUserIds(roomId), {
         type: "room:state",
         payload: { room },
@@ -74,10 +92,18 @@ export async function createServer(options: ServerOptions = {}): Promise<ServerB
     },
   });
 
-  const app = Fastify({ logger: options.logger ?? false });
+  // Keep credentials carried by the browser WebSocket handshake out of request logs.
+  const app = Fastify({ logger: options.logger ? { serializers: {
+    req(req) { return {method:req.method, url:req.url?.split("?")[0], host:req.host,remoteAddress:req.ip}; },
+  } } : false });
   await app.register(cors, { origin: true });
   await app.register(websocket);
 
+  let audioCatalog: ReturnType<typeof buildAudioCatalog> | undefined;
+  app.get("/api/media/audio", async (_req,reply) => {
+    audioCatalog ??= buildAudioCatalog(assetRoots);
+    return reply.header("Cache-Control", "public, max-age=3600").send(await audioCatalog);
+  });
   app.get("/api/health", async () => ({ ok: true, service: "noname-web-server" }));
 
   app.post("/api/auth/register", async (req, reply) => {
@@ -140,6 +166,9 @@ export async function createServer(options: ServerOptions = {}): Promise<ServerB
   registerWebDistRoutes(app, webDistRoot);
 
   app.addHook("onClose", async () => {
+    roomManager.close();
+    for (const batch of outbound.values()) clearImmediate(batch.timer);
+    outbound.clear();
     database.close();
   });
 

@@ -14,6 +14,7 @@ export interface CardInit {
   nature?: CardNature;
   type?: "basic" | "trick" | "delay" | "equip";
   subtype?: string;
+  yingbianTags?: readonly string[];
 }
 
 export class CardEntity extends VirtualElement {
@@ -25,6 +26,7 @@ export class CardEntity extends VirtualElement {
   type?: "basic" | "trick" | "delay" | "equip";
   subtype?: string;
   viewAs?: string;
+  readonly yingbianTags: readonly string[];
 
   constructor(init: CardInit) {
     super("div");
@@ -36,6 +38,7 @@ export class CardEntity extends VirtualElement {
     this.nature = init.nature ?? "";
     this.type = init.type;
     this.subtype = init.subtype;
+    this.yingbianTags = init.yingbianTags ?? [];
     this.dataset.cardId = init.cardId;
     this.dataset.cardName = init.name;
     if (this.nature) {
@@ -52,6 +55,7 @@ export class CardEntity extends VirtualElement {
       ...(this.nature ? { nature: this.nature } : {}),
       ...(this.type ? { type: this.type } : {}),
       ...(this.subtype ? { subtype: this.subtype } : {}),
+      ...(this.yingbianTags.length ? {yingbianTags:[...this.yingbianTags]} : {}),
       ...(this.viewAs ? { viewAs: this.viewAs } : {}),
     };
   }
@@ -101,6 +105,14 @@ export class PlayerEntity extends VirtualElement {
   turnedOver = false;
   jiuActive = false;
   jiuUsedThisTurn = 0;
+  lastBasicOrTrick?: {name:string;nature:CardNature};
+
+  cardForOwner(card: CardEntity): CardSnapshot {
+    const data=card.toSnapshot();
+    if (this.skills.includes("wushen") && card.suit==="heart") return {...data,viewAs:"sha",viewAsNature:""};
+    return card.name==="suijiyingbian" && this.lastBasicOrTrick
+      ? {...data, viewAs:this.lastBasicOrTrick.name,viewAsNature:this.lastBasicOrTrick.nature} : data;
+  }
   readonly usedLimitedSkills = new Set<string>();
   readonly awakenedSkills = new Set<string>();
   readonly node: PlayerDomNodes;
@@ -132,6 +144,17 @@ export class PlayerEntity extends VirtualElement {
     this.appendChild(this.node.equips);
     this.appendChild(this.node.judgements);
     this.appendChild(this.node.expansions);
+  }
+
+  /** 木牛's cards are children of the equipped object, not part of the hand.
+   * Moving the equipment between equipped slots moves its hidden cargo atomically. */
+  storedCards(): CardEntity[] {
+    const ox = this.getCards("e").find(c=>c.name === "muniu");
+    return ox ? ox.childNodes.filter((c):c is CardEntity=>c instanceof CardEntity) : [];
+  }
+
+  cardsForPlay(includeEquip = false): CardEntity[] {
+    return [...this.getCards(includeEquip ? "he" : "h"), ...this.storedCards()];
   }
 
   isDead(): boolean {

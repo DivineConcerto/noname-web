@@ -1167,3 +1167,109 @@ body.in-battlefield #app {
   80% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+/* Legibility is independent of remote illustration/font loading. */
+.ty-card .ty-card-caption { position:absolute; inset:auto 0 0; padding:4px; color:#fff4d8; text-align:center; font:600 12px/1.2 system-ui,sans-serif; text-shadow:0 1px 3px #000; background:linear-gradient(transparent,rgba(30,18,11,.9)); border-radius:0 0 8px 8px; }
+.ty-card.ty-card-back { display:grid; place-items:center; color:#f0dfbb; font:700 22px/1.3 serif; background:repeating-linear-gradient(45deg,#473829 0 2px,#382c20 2px 9px); border:3px double #bd9d64; }
+.ty-dialog { max-height:88dvh; overflow:auto; overscroll-behavior:contain; }
+.ty-char-grid { overflow-y:auto; }
+.ty-char-option img { object-fit:cover; }
+[role=button]:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #ffe8a8; outline-offset:3px; }
+.ss-ctrl-btn:disabled { opacity:.45; filter:grayscale(.7); }
+.handcards-tray { justify-content:safe center; }
+.game-offline.in-battlefield .battlefield-wrap::after { content:"连接已断开 · 恢复后继续"; inset:0 auto auto 50%; transform:translateX(-50%); padding:6px 12px; border-radius:0 0 8px 8px; background:#47321b; color:#ffe3ae; z-index:70; font:600 13px/1.4 system-ui,sans-serif; }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .room-page { grid-template-columns:1fr; padding:0 10px; gap:10px; }
+  .lobby-page { padding:0 10px; }
+  .topbar { padding:5px 10px; gap:5px; flex-wrap:wrap; }
+  .topbar .user-bar { flex-wrap:wrap; }
+  html.in-battlefield,body.in-battlefield,#app { max-width:100%; }
+  .in-battlefield .topbar { display:none; }
+  .battlefield-wrap { height:100dvh; max-height:100dvh; }
+  #arena.decadeUI { display:flex; flex-direction:column; gap:5px; padding:max(env(safe-area-inset-top),6px) 7px max(env(safe-area-inset-bottom),8px); overflow-y:auto; }
+  #arena .ss-top-left,#arena .ss-top-right { position:static; justify-content:center; gap:5px; flex:none; }
+  #arena .ss-top-right { order:1; }
+  #arena .ss-hud-btn { padding:4px 8px; min-width:0; min-height:32px; height:auto; }
+  #arena .ty-seats-layer { position:static; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px 2px; place-items:center; order:2; flex:none; padding:4px 0; }
+  #arena[data-number="2"] .ty-seats-layer { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #arena[data-number="3"] .ty-seats-layer { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #arena.decadeUI .player.ty-seat[data-rel-pos] { position:relative!important; inset:auto!important; transform:none!important; width:122px; height:154px; zoom:.65; }
+  #arena .ty-center-zone { position:static; transform:none; order:3; margin:auto; min-height:20px; max-height:54px; flex:1; pointer-events:none; }
+  #arena .ty-phase-banner { max-height:27px; max-width:96px; }
+  #arena .ty-recent-cards { display:none; }
+  #arena .ss-controls-bar { position:static; order:4; gap:4px; flex:none; }
+  #arena .ss-prompt-banner { font:600 13px/1.35 system-ui,sans-serif; max-width:100%; padding:3px 8px; text-align:center; }
+  #arena .ss-ctrl-btn { min-height:32px; min-width:76px; height:auto; }
+  #arena .ss-bottom-bar { position:relative; inset:auto; display:flex; flex-wrap:wrap; align-items:center; gap:2px; height:auto; min-height:80px; order:5; padding:0; flex:none; }
+  #arena .skill-control { width:calc(100% - 40px); height:auto; max-height:40px; overflow:auto; }
+  #arena .skill-control .enable { display:flex; gap:4px; }
+  #arena .handcards-tray { order:2; flex:0 0 100%; height:116px; min-width:0; padding:8px 8px 2px; }
+  #arena .card.ty-card { width:66px; height:93px; flex-basis:66px; margin-left:-6px; }
+  #arena .ss-sort-btn { position:static; width:34px; height:32px; }
+  #arena .ty-log-drawer { max-width:90%; max-height:58%; z-index:40; }
+  .ty-modal-backdrop { position:fixed; }
+  .ty-dialog { width:min(96vw,540px); padding:14px; }
+  .ty-char-grid { gap:6px; justify-content:center; }
+  .ty-char-option { max-width:95px; }
+}
+@media (max-height:580px) and (orientation:landscape) {
+  .in-battlefield .topbar { display:none; }
+  .battlefield-wrap { height:100dvh; max-height:100dvh; }
+  #arena.decadeUI .player.ty-seat { zoom:.62; }
+  #arena .ss-bottom-bar { height:94px; left:110px; }
+  #arena .handcards-tray { height:100px; }
+  #arena .handcards-tray .card.ty-card { width:60px; height:84px; flex-basis:60px; }
+  #arena .ss-controls-bar { bottom:104px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #arena *,#arena *::before,#arena *::after { transition-duration:.01ms!important; animation-duration:.01ms!important; animation-iteration-count:1!important; }
+}
+
+.ty-shield { color:#93e3f9; font:700 11px/1 system-ui,sans-serif; white-space:nowrap; text-shadow:0 1px 2px #000; }
+@media (max-width:760px) and (orientation:portrait) {
+  #arena .ty-log-drawer { position:absolute; top:112px; bottom:auto; right:8px; left:auto; }
+  #arena .ss-top-right { z-index:45; }
+}
+
+.ty-stored-card::after {content:"木牛";position:absolute;top:2px;right:2px;background:#57401d;color:#ffe9b8;border-radius:3px;padding:1px 3px;font-size:11px;}
+
+.table-turn-label { color:#fff0be; background:#302315e8; border:1px solid #a68b50; border-radius:1rem; padding:3px 12px; width:max-content; max-width:100%; font:600 13px/1.45 system-ui,sans-serif; text-shadow:0 1px 2px #201608; margin:auto; }
+.ty-own-seat { position:absolute;z-index:8;bottom:3px;right:3px;background:#1c392d;color:#f1f7ce;border:1px solid #a6a476;width:21px;height:21px;text-align:center;border-radius:50%;font:700 13px/19px system-ui,sans-serif; }
+.ty-rule-tags { position:absolute;z-index:3;top:31%;right:0;max-width:90%;color:#ffeac1;background:#49371cec;font:600 9px/1.3 system-ui,sans-serif;padding:2px 3px; }
+[data-pick-order]::before { content:attr(data-pick-order);position:absolute;z-index:5;inset:3px 3px auto auto;min-width:18px;text-align:center;border-radius:100%;background:#b8801b;color:white;font:700 12px/18px system-ui,sans-serif; }
+@media(max-width:760px) and (orientation:portrait) {
+  #arena .ty-center-zone { max-height:128px; width:100%; display:flex; flex-direction:column; gap:5px; justify-content:center; align-items:center; }
+  #arena .ty-recent-cards:not(:empty) { display:flex; justify-content:center; transform:none; gap:2px; max-width:100%; }
+  #arena .ty-recent-cards .card { width:42px; height:56px; flex:0 0 42px; margin:0; }
+  #arena .ty-recent-cards .suit-num { display:none; }
+  #arena .ty-recent-cards .ty-card-caption { font-size:9px; padding:1px; }
+  #arena .ss-bottom-bar .skill-control { align-self:flex-start; overflow:auto; }
+}
+/* A legacy 520px minimum pushed the local player out of short landscape screens. */
+@media (max-height:580px) and (orientation:landscape) {
+  #arena.decadeUI,.in-battlefield main,.in-battlefield .battlefield-wrap { min-height:0; }
+  #arena .ty-seats-layer { min-height:0; }
+  #arena .ss-top-left,#arena .ss-top-right { top:4px; }
+}
+
+/* Gameplay effects are overlays, never layout children. In particular the raw
+ * portrait dimensions must not push the hand or seats off a portrait screen. */
+#arena .target-lines-svg { position:absolute; inset:0; width:100%; height:100%; z-index:31; pointer-events:none; overflow:visible; }
+#arena .fx-skill-banner { position:absolute; top:38%; left:50%; transform:translate(-50%,-50%); z-index:42;
+  width:max-content; min-width:150px; max-width:min(280px,70vw); display:flex; align-items:center; gap:.55rem; padding:5px 14px 5px 5px;
+  color:#ffedb6; background:linear-gradient(110deg,#2e2219f5,#493823f0); border:1px solid #b89453; border-radius:7px;
+  box-shadow:0 3px 14px #20150ca6; overflow:hidden; pointer-events:none; animation:ty-skill-flash 1.35s both; }
+#arena .fx-skill-portrait {width:42px;height:48px;flex:none;object-fit:cover;object-position:center 23%;border-radius:4px;}
+.fx-skill-text {min-width:0;line-height:1.3;text-align:left}.fx-skill-actor {font:500 11px/1.4 system-ui,sans-serif;color:#d1c2a7}
+.fx-skill-name {font:700 20px/1.25 "shousha",serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#arena .fx-delta {position:absolute;top:24%;left:50%;z-index:35;transform:translateX(-50%);pointer-events:none;font:800 23px/1.2 system-ui,sans-serif;text-shadow:0 1px 3px #291408;}
+.fx-delta-dmg {color:#ff8770}.fx-delta-heal {color:#9ceaad}
+.ty-recent-cards:empty {display:none;}
+@keyframes ty-skill-flash {0%{opacity:0}12%,78%{opacity:1}100%{opacity:0}}
+@media(max-height:580px) and (orientation:landscape) {
+  #arena .ty-center-zone {top:46%; flex-direction:row;gap:5px;}
+  #arena .ty-phase-banner {height:23px;}
+  #arena .ty-recent-cards {display:none;}
+  #arena.decadeUI[data-number="8"] .player:is([data-rel-pos="2"],[data-rel-pos="3"],[data-rel-pos="4"],[data-rel-pos="5"],[data-rel-pos="6"]) {top:62px;}
+}

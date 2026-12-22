@@ -6,7 +6,7 @@ import {
   ALL_SKILLS,
   buildCharacterPool,
   buildDeck,
-  EXTRA_52_DECK,
+  EXTRA_53_DECK,
   STANDARD_108_DECK,
 } from "../packs/index.js";
 import { GameContext } from "../runtime/context.js";
@@ -57,13 +57,13 @@ function makeCard(
   return new CardEntity({ cardId: id, name, suit, number, type, subtype, nature });
 }
 
-describe("Phase 4: 军争 EX (52 cards → 160 total) & 风/火/林/山/界限突破 Packs", () => {
-  it("builds exact 160-card deck (108 standard + 52 extra) and 76 unique generals", () => {
+describe("Phase 4: 军争 EX (53 cards → 161 total) & 风/火/林/山/界限突破 Packs", () => {
+  it("builds exact 161-card deck (108 standard + 53 extra) and 76 unique generals", () => {
     expect(STANDARD_108_DECK).toHaveLength(108);
-    expect(EXTRA_52_DECK).toHaveLength(52);
+    expect(EXTRA_53_DECK).toHaveLength(53);
     const deck = buildDeck(["standard", "extra"]);
-    expect(deck).toHaveLength(160);
-    expect(new Set(deck.map((c) => c.cardId)).size).toBe(160);
+    expect(deck).toHaveLength(161);
+    expect(new Set(deck.map((c) => c.cardId)).size).toBe(161);
 
     // Check elemental sha and key extra cards exist
     expect(deck.filter((c) => c.name === "sha" && c.nature === "fire")).toHaveLength(5);
@@ -83,7 +83,7 @@ describe("Phase 4: 军争 EX (52 cards → 160 total) & 风/火/林/山/界限�
     expect(ALL_SKILLS.length).toBeGreaterThanOrEqual(90);
   });
 
-  it("completes 3x 5-player and 2x 8-player AI-vs-AI full matches with exact 160-card conservation", async () => {
+  it("completes 3x 5-player and 2x 8-player AI-vs-AI full matches with exact 161-card conservation", async () => {
     const configs = [5, 5, 5, 8, 8];
     for (const count of configs) {
       const { match } = createTestRig(count);
@@ -92,8 +92,8 @@ describe("Phase 4: 军争 EX (52 cards → 160 total) & 风/火/林/山/界限�
       expect(winner).toBeTruthy();
 
       const audit = match.auditCardConservation();
-      expect(audit.totalExpected).toBe(160);
-      expect(audit.totalFound).toBe(160);
+      expect(audit.totalExpected).toBe(161);
+      expect(audit.totalFound).toBe(161);
       expect(audit.missingIds).toEqual([]);
       expect(audit.duplicateIds).toEqual([]);
     }

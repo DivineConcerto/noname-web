@@ -1,0 +1,8373 @@
+{
+  "method": "Exact IDs; static upstream literal definitions only. Skill IDs ignore underscores, order and duplicates. Matching names/metadata do not prove runtime behavior. Nonliteral or absent upstream entries are unverified.",
+  "totals": {
+    "characterDefinitions": 272,
+    "registeredSkills": 503,
+    "staticReferenceCharactersIndexed": 2587,
+    "matchedById": 263,
+    "basicFieldsMatch": 263,
+    "normalizedSkillListMatch": 114
+  },
+  "decks": {
+    "standard": {
+      "localCards": 108,
+      "referenceCards": 108,
+      "matchingCopiesBySuitRankNameNature": 108,
+      "conditionalTagsCompared": false
+    },
+    "extra": {
+      "localCards": 53,
+      "referenceCards": 53,
+      "matchingCopiesBySuitRankNameNature": 53,
+      "conditionalTagsCompared": false
+    },
+    "yingbian": {
+      "localCards": 40,
+      "referenceCards": 161,
+      "matchingCopiesBySuitRankNameNature": 17,
+      "conditionalTagsCompared": false
+    },
+    "yingbian-full": {
+      "localCards": 161,
+      "referenceCards": 161,
+      "matchingCopiesBySuitRankNameNature": 161,
+      "conditionalTagsCompared": true,
+      "allRowsIncludingTagsMatch": true
+    }
+  },
+  "characters": [
+    {
+      "pack": "standard",
+      "id": "caocao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "jianxiong",
+          "hujia"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "jianxiong",
+          "hujia"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "simayi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "fankui",
+          "guicai"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 3,
+        "skills": [
+          "fankui",
+          "guicai"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "xiahoudun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "ganglie"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "ganglie"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "zhangliao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tuxi"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "tuxi"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "xuzhu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "luoyi"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "luoyi"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "guojia",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tiandu",
+          "yiji"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 3,
+        "skills": [
+          "tiandu",
+          "yiji"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "zhenji",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "luoshen",
+          "qingguo"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 3,
+        "skills": [
+          "luoshen",
+          "qingguo"
+        ],
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "liubei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "rende",
+          "jijiang"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "rende",
+          "jijiang"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "guanyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "wusheng"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "wusheng"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "zhangfei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "paoxiao"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "paoxiao"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "zhugeliang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "guanxing",
+          "kongcheng"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 3,
+        "skills": [
+          "guanxing",
+          "kongcheng"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "zhaoyun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "longdan",
+          "longdan_shan"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "longdan"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "machao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "mashu",
+          "tieji"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "mashu",
+          "tieji"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "huangyueying",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jizhi",
+          "qicai"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 3,
+        "skills": [
+          "jizhi",
+          "qicai"
+        ],
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "sunquan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "zhiheng",
+          "jiuyuan"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "zhiheng",
+          "jiuyuan"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "ganning",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qixi"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "qixi"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "lvmeng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "keji"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "keji"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "huanggai",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "kurou"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "kurou"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "zhouyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "yingzi",
+          "fanjian"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 3,
+        "skills": [
+          "yingzi",
+          "fanjian"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "daqiao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "guose",
+          "liuli"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 3,
+        "skills": [
+          "guose",
+          "liuli"
+        ],
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "luxun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qianxun",
+          "lianying"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 3,
+        "skills": [
+          "qianxun",
+          "lianying"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "sunshangxiang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "xiaoji",
+          "jieyin"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 3,
+        "skills": [
+          "xiaoji",
+          "jieyin"
+        ],
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "huatuo",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qingnang",
+          "jijiu"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 3,
+        "skills": [
+          "qingnang",
+          "jijiu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "lvbu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "wushuang"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 4,
+        "skills": [
+          "wushuang"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "standard",
+      "id": "diaochan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "lijian",
+          "biyue"
+        ]
+      },
+      "reference": {
+        "pack": "standard",
+        "hp": 3,
+        "skills": [
+          "lijian",
+          "biyue"
+        ],
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "feng",
+      "id": "xiahouyuan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "shensu"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 4,
+        "skills": [
+          "shensu"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "feng",
+      "id": "caoren",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jushou"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "xinjushou",
+          "xinjiewei"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "feng",
+      "id": "huangzhong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "liegong"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 4,
+        "skills": [
+          "liegong"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "feng",
+      "id": "weiyan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "kuanggu"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 4,
+        "skills": [
+          "kuanggu"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "feng",
+      "id": "xiaoqiao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tianxiang",
+          "hongyan"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 3,
+        "skills": [
+          "retianxiang",
+          "hongyan"
+        ],
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "feng",
+      "id": "zhoutai",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "buqu"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "buqu",
+          "fenji"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "feng",
+      "id": "zhangjiao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "leiji",
+          "guidao",
+          "huangtian"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 3,
+        "skills": [
+          "leiji",
+          "guidao",
+          "huangtian"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "feng",
+      "id": "yuji",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "guhuo"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 3,
+        "skills": [
+          "old_guhuo"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "huo",
+      "id": "dianwei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qiangxi"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "qiangxix"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "huo",
+      "id": "xunyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "quhu",
+          "jieming"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 3,
+        "skills": [
+          "quhu",
+          "jieming"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "huo",
+      "id": "wolong",
+      "found": false,
+      "basicFieldsMatch": false,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "bazhen",
+          "huoji",
+          "kanpo"
+        ]
+      },
+      "reference": null
+    },
+    {
+      "pack": "huo",
+      "id": "pangtong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "lianhuan",
+          "niepan"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 3,
+        "skills": [
+          "lianhuan",
+          "oldniepan"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "huo",
+      "id": "taishici",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tianyi"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "tianyi"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "huo",
+      "id": "yuanshao",
+      "found": false,
+      "basicFieldsMatch": false,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "luanji",
+          "xueyi"
+        ]
+      },
+      "reference": null
+    },
+    {
+      "pack": "huo",
+      "id": "yanliangwenchou",
+      "found": false,
+      "basicFieldsMatch": false,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "shuangxiong"
+        ]
+      },
+      "reference": null
+    },
+    {
+      "pack": "huo",
+      "id": "pangde",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "mashu",
+          "mengjin"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 4,
+        "skills": [
+          "mashu",
+          "mengjin"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "lin",
+      "id": "xuhuang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "duanliang"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 4,
+        "skills": [
+          "gzduanliang"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "lin",
+      "id": "caopi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "xingshang",
+          "fangzhu",
+          "songwei"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 3,
+        "skills": [
+          "xingshang",
+          "fangzhu",
+          "songwei"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "lin",
+      "id": "menghuo",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "huoshou",
+          "zaiqi"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "huoshou",
+          "zaiqixx",
+          "twqiushou"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "lin",
+      "id": "zhurong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "juxiang",
+          "lieren"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "juxiang",
+          "lieren"
+        ],
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "lin",
+      "id": "sunjian",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "yinghun"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "gzyinghun"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "lin",
+      "id": "lusu",
+      "found": false,
+      "basicFieldsMatch": false,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "haoshi",
+          "dimeng"
+        ]
+      },
+      "reference": null
+    },
+    {
+      "pack": "lin",
+      "id": "dongzhuo",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 8,
+        "maxHp": 8,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "jiuchi",
+          "roulin",
+          "benghuai"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 8,
+        "skills": [
+          "jiuchi",
+          "roulin",
+          "benghuai",
+          "baonue"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "lin",
+      "id": "jiaxu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "wansha",
+          "luanwu",
+          "weimu"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 3,
+        "skills": [
+          "luanwu",
+          "wansha",
+          "weimu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shan",
+      "id": "zhanghe",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qiaobian"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "qiaobian"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shan",
+      "id": "dengai",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tuntian",
+          "zaoxian"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "tuntian",
+          "zaoxian"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shan",
+      "id": "jiangwei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tiaoxin",
+          "zhiji"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "tiaoxin",
+          "zhiji"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shan",
+      "id": "liushan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "xiangle",
+          "fangquan"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 3,
+        "skills": [
+          "xiangle",
+          "fangquan",
+          "ruoyu"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shan",
+      "id": "sunce",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "jiang",
+          "hunzi"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "jiang",
+          "hunzi",
+          "zhiba"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shan",
+      "id": "zhangzhang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zhijian",
+          "guzheng"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 3,
+        "skills": [
+          "zhijian",
+          "guzheng"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shan",
+      "id": "caiwenji",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "beige",
+          "duanchang"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 3,
+        "skills": [
+          "beige",
+          "duanchang"
+        ],
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_caocao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "re_jianxiong",
+          "hujia"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "new_rejianxiong",
+          "rehujia"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_simayi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "re_fankui",
+          "re_guicai"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 3,
+        "skills": [
+          "refankui",
+          "reguicai"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_xiahoudun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "re_ganglie"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "reganglie",
+          "new_qingjian"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_zhangliao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tuxi"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "new_retuxi"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_xuchu",
+      "found": false,
+      "basicFieldsMatch": false,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "re_luoyi"
+        ]
+      },
+      "reference": null
+    },
+    {
+      "pack": "refresh",
+      "id": "re_guojia",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tiandu",
+          "yiji"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 3,
+        "skills": [
+          "tiandu",
+          "new_reyiji"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_liubei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "rende",
+          "jijiang"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "rerende",
+          "rejijiang"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_guanyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "re_wusheng"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "new_rewusheng",
+          "new_yijue"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_zhangfei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "paoxiao"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "olpaoxiao",
+          "oltishen"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_zhaoyun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "longdan",
+          "longdan_shan",
+          "yajiao"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "ollongdan",
+          "olyajiao"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_machao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "mashu",
+          "tieji"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "mashu",
+          "retieji"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_huangyueying",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jizhi",
+          "qicai"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 3,
+        "skills": [
+          "rejizhi",
+          "reqicai"
+        ],
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_sunquan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "re_zhiheng",
+          "jiuyuan"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "rezhiheng",
+          "rejiuyuan"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_ganning",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qixi"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "qixi",
+          "fenwei"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_huanggai",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "re_kurou",
+          "zhaxiang"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 4,
+        "skills": [
+          "rekurou",
+          "zhaxiang"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_zhouyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "re_yingzi",
+          "fanjian"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 3,
+        "skills": [
+          "reyingzi",
+          "refanjian"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_luxun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qianxun",
+          "re_lianying"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 3,
+        "skills": [
+          "reqianxun",
+          "relianying"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_lvbu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 5,
+        "maxHp": 5,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "wushuang",
+          "liyu"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 5,
+        "skills": [
+          "wushuang",
+          "new_liyu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_huatuo",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qingnang",
+          "jijiu"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 3,
+        "skills": [
+          "jijiu",
+          "new_reqingnang"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "refresh",
+      "id": "re_diaochan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "lijian",
+          "re_biyue"
+        ]
+      },
+      "reference": {
+        "pack": "refresh",
+        "hp": 3,
+        "skills": [
+          "lijian",
+          "rebiyue"
+        ],
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_guanyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 5,
+        "maxHp": 5,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "wushen",
+          "wuhun"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 5,
+        "skills": [
+          "wushen",
+          "new_wuhun"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_lvmeng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "shelie",
+          "gongxin"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 3,
+        "skills": [
+          "shelie",
+          "gongxin"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_zhouyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qinyin",
+          "yeyan"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 4,
+        "skills": [
+          "yeyan",
+          "qinyin"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_zhugeliang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qixing",
+          "kuangfeng",
+          "dawu"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 3,
+        "skills": [
+          "qixing",
+          "kuangfeng",
+          "dawu"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_caocao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "guixin",
+          "feiying"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 3,
+        "skills": [
+          "new_guixin",
+          "feiying"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_lvbu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 5,
+        "maxHp": 5,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "kuangbao",
+          "wumou",
+          "wuqian",
+          "shenfen"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 5,
+        "skills": [
+          "baonu",
+          "wumou",
+          "ol_wuqian",
+          "ol_shenfen"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_zhaoyun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 2,
+        "maxHp": 2,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "juejing",
+          "longhun"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 2,
+        "skills": [
+          "xinjuejing",
+          "relonghun"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_simayi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "renjie",
+          "baiyin_skill",
+          "lianpo",
+          "jilve"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 4,
+        "skills": [
+          "renjie",
+          "sbaiyin",
+          "lianpo"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_ganning",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 6,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "poxi",
+          "shen_jieying"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 3,
+        "maxHp": 6,
+        "skills": [
+          "drlt_poxi",
+          "drlt_jieying"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_luxun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "junlve",
+          "cuike",
+          "zhanhuo"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 4,
+        "skills": [
+          "nzry_junlve",
+          "nzry_cuike",
+          "nzry_dinghuo"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_zhangliao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "duorui",
+          "zhiti"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 4,
+        "skills": [
+          "drlt_duorui",
+          "drlt_zhiti"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "shen",
+      "id": "shen_liubei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 6,
+        "maxHp": 6,
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "longnu",
+          "liubei_jieying"
+        ]
+      },
+      "reference": {
+        "pack": "extra",
+        "hp": 6,
+        "skills": [
+          "nzry_longnu",
+          "nzry_jieying"
+        ],
+        "group": "shen",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "caozhi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "luoying",
+          "jiushi"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "luoying",
+          "jiushi"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "zhangchunhua",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jueqing",
+          "shangshi"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "jueqing",
+          "shangshi"
+        ],
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "xushu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "wuyan",
+          "jujian"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 3,
+        "skills": [
+          "xswuyan",
+          "jujian"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "xunyou",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qice",
+          "zhiyu"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "qice",
+          "zhiyu"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "wangyi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zhenlie",
+          "miji"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "zhenlie",
+          "miji"
+        ],
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "caochong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "chengxiang",
+          "renxin"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "chengxiang",
+          "renxin"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "manchong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "junxing",
+          "yuce"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "junxing",
+          "yuce"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "zhonghui",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "quanji",
+          "zili"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 4,
+        "skills": [
+          "quanji",
+          "zili"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "chenqun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "pindi",
+          "faen"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "pindi",
+          "faen"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "fazheng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "enyuan",
+          "xuanhuo"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 3,
+        "skills": [
+          "enyuan",
+          "xuanhuo"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "masu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "xinzhan",
+          "huilei"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 3,
+        "skills": [
+          "xinzhan",
+          "huilei"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "liaohua",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "dangxian",
+          "fuli"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 4,
+        "skills": [
+          "dangxian",
+          "fuli"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "guanping",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "longyin"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 4,
+        "skills": [
+          "longyin"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "jianyong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qiaoshui",
+          "jyzongshi"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "qiaoshui",
+          "jyzongshi"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "liufeng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "xiansi"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 4,
+        "skills": [
+          "xiansi"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "wuyi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "benxi"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 4,
+        "skills": [
+          "olbenxi"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "zhangsong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qiangzhi",
+          "xiantu"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "qiangzhi",
+          "xiantu"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "lingtong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "xuanfeng"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 4,
+        "skills": [
+          "xuanfeng"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "wuguotai",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "ganlu",
+          "buyi"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "ganlu",
+          "buyi"
+        ],
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "xusheng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "pojun"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 4,
+        "skills": [
+          "xinpojun"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "chengpu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "lihuo",
+          "chunlao"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 4,
+        "skills": [
+          "lihuo",
+          "chunlao"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "handang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "gongji",
+          "jiefan"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 4,
+        "skills": [
+          "gongji",
+          "jiefan"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "yufan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zongxuan",
+          "zhiyan"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "zhiyan",
+          "zongxuan"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "gaoshun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "xianzhen",
+          "jinjiu"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 4,
+        "skills": [
+          "xinxianzhen",
+          "jinjiu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "chengong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "mingce",
+          "zhichi"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "mingce",
+          "zhichi"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "liubiao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zishou",
+          "zongshi"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "rezishou",
+          "zongshi"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "fuhuanghou",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zhuikong",
+          "qiuyuan"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "qiuyuan",
+          "zhuikong"
+        ],
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "yijiang",
+      "id": "jushou",
+      "found": false,
+      "basicFieldsMatch": false,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jianying",
+          "shibei"
+        ]
+      },
+      "reference": null
+    },
+    {
+      "pack": "sb",
+      "id": "sb_caocao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "sb_jianxiong",
+          "sb_qingzheng",
+          "hujia"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 4,
+        "skills": [
+          "sbjianxiong",
+          "sbqingzheng",
+          "sbhujia"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_liubei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "sb_rende",
+          "jijiang"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 4,
+        "skills": [
+          "sbrende",
+          "sbzhangwu",
+          "sbjijiang"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_sunquan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "sb_zhiheng",
+          "jiuyuan"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 4,
+        "skills": [
+          "sbzhiheng",
+          "sbtongye",
+          "sbjiuyuan"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_guanyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "sb_wusheng",
+          "sb_yijue"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 4,
+        "skills": [
+          "sbwusheng",
+          "sbyijue"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_zhangfei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "sb_paoxiao",
+          "sb_xieji"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 4,
+        "skills": [
+          "sbpaoxiao",
+          "sbxieji"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_zhaoyun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "sb_longdan",
+          "sb_jizhu"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 4,
+        "skills": [
+          "sblongdan",
+          "sbjizhu"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_machao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "mashu",
+          "sb_tieji"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 4,
+        "skills": [
+          "mashu",
+          "sbtieji"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_huangzhong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "sb_liegong"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 4,
+        "skills": [
+          "sbliegong"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_zhouyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "sb_yingzi",
+          "sb_fanjian"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 4,
+        "skills": [
+          "sbyingzi",
+          "sbfanjian"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_lvbu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 5,
+        "maxHp": 5,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "wushuang",
+          "sb_liyu"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 5,
+        "skills": [
+          "sbwushuang",
+          "sbliyu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_diaochan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "lijian",
+          "sb_biyue"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 3,
+        "skills": [
+          "sblijian",
+          "sbbiyue"
+        ],
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_xusheng",
+      "found": false,
+      "basicFieldsMatch": false,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "sb_pojun"
+        ]
+      },
+      "reference": null
+    },
+    {
+      "pack": "sb",
+      "id": "sb_huanggai",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "sb_kurou",
+          "sb_zhaxiang"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 4,
+        "skills": [
+          "sbkurou",
+          "sbzhaxiang"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_ganning",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "sb_qixi",
+          "sb_fenwei"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 4,
+        "skills": [
+          "sbqixi",
+          "sbfenwei"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_caopi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "xingshang",
+          "sb_fangzhu",
+          "songwei"
+        ]
+      },
+      "reference": {
+        "pack": "sb",
+        "hp": 3,
+        "skills": [
+          "sbxingshang",
+          "sbfangzhu",
+          "sbsongwei"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sb",
+      "id": "sb_simayi",
+      "found": false,
+      "basicFieldsMatch": false,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "sb_fankui",
+          "re_guicai"
+        ]
+      },
+      "reference": null
+    },
+    {
+      "pack": "sp",
+      "id": "sp_zhaoyun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "longdan",
+          "chongzhen"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "ollongdan",
+          "chongzhen"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "sp_diaochan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "lihun",
+          "biyue"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "lihun",
+          "rebiyue"
+        ],
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "sp_caoren",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "kuiwei",
+          "yanzheng"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "weikui",
+          "lizhan"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "sp_sunshangxiang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "liangzhu",
+          "fanxiang"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "liangzhu",
+          "fanxiang"
+        ],
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "sp_machao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "mashu",
+          "zhuiji",
+          "shichou"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "olzhuiji",
+          "ol_shichou"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "sp_pangde",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "mashu",
+          "juesi"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "mashu",
+          "juesi"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "sp_caiwenji",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "chenqing",
+          "mozhi"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "chenqing",
+          "mozhi"
+        ],
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "sp_jiangwei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "kunfen",
+          "fengliang"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "kunfen",
+          "fengliang"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "jsp_guanyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "wusheng",
+          "danji"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "new_rewusheng",
+          "danji"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "zhugeke",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "aocai",
+          "duwu"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "aocai",
+          "duwu"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "maliang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zishu",
+          "yingyuan"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "zishu",
+          "yingyuan"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "mizhu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "ziyuan",
+          "jugu"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "ziyuan",
+          "jugu"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "xizhicai",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tiandu",
+          "xianfu",
+          "chouce"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "tiandu",
+          "xianfu",
+          "chouce"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "chengyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "shefu",
+          "benyu"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "shefu",
+          "benyu"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "sunluban",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zenhui",
+          "jiaojin"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "chanhui",
+          "jiaojin"
+        ],
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "sunluyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "meibu",
+          "mumu"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "new_meibu",
+          "new_mumu"
+        ],
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "simalang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "junbing",
+          "quji"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "junbing",
+          "quji"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "caohong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "yuanhu"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "yuanhu"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "liuxie",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "tianming",
+          "mizhao"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "tianming",
+          "mizhao",
+          "twzhuiting"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "fuwan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "moukui"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "dcmoukui"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "heqi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qizhou",
+          "shanxi"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "olqizhou",
+          "olshanxi"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "panfeng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "kuangfu"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 4,
+        "skills": [
+          "kuangfu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "quyi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "fuji",
+          "jiaozi"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "fuqi",
+          "jiaozi"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "sp",
+      "id": "yangxiu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "danlao",
+          "jilei"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "jilei",
+          "danlao"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "xuyou",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "chenglve",
+          "shicai"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 3,
+        "skills": [
+          "nzry_chenglve",
+          "nzry_shicai",
+          "nzry_cunmu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "luotong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qinzheng"
+        ]
+      },
+      "reference": {
+        "pack": "shiji",
+        "hp": 4,
+        "skills": [
+          "qinzheng"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "liuzan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "fenyin"
+        ]
+      },
+      "reference": {
+        "pack": "mobile",
+        "hp": 4,
+        "skills": [
+          "fenyin"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "zhangxiu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "xiongluan",
+          "congjian"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "drlt_xiongluan",
+          "drlt_congjian",
+          "twjuxiang"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "caochun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "shanjia"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "olshanjia"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "caoying",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "lingren",
+          "fujian"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "ollingren",
+          "olfujian"
+        ],
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "baosanniang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "wuniang",
+          "xushen",
+          "zhennan"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "newwuniang",
+          "newzhennan",
+          "newxushen"
+        ],
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "lukang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qianjie",
+          "jueyan"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "drlt_qianjie",
+          "drlt_jueyan",
+          "drlt_poshi"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "simahui",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jianjie",
+          "chenghao"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "jianjie",
+          "xinfu_chenghao",
+          "xinfu_yinshi"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "guozhao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "pianchong",
+          "zunwei"
+        ]
+      },
+      "reference": {
+        "pack": "xianding",
+        "hp": 3,
+        "skills": [
+          "pianchong",
+          "zunwei"
+        ],
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "sunru",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "yingjian",
+          "shixin"
+        ]
+      },
+      "reference": {
+        "pack": "mobile",
+        "hp": 3,
+        "skills": [
+          "yingjian",
+          "shixin"
+        ],
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "wanglang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "gushe",
+          "jici"
+        ]
+      },
+      "reference": {
+        "pack": "xianding",
+        "hp": 3,
+        "skills": [
+          "regushe",
+          "rejici"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "liuyan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tushe",
+          "limu"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "xinfu_tushe",
+          "xinfu_limu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "nanhualaoxian",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "yuhua",
+          "qiwu"
+        ]
+      },
+      "reference": {
+        "pack": "mobile",
+        "hp": 3,
+        "skills": [
+          "yufeng",
+          "tianshu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "wenyang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 5,
+        "maxHp": 5,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "quedi",
+          "chuifeng"
+        ]
+      },
+      "reference": {
+        "pack": "xianding",
+        "hp": 5,
+        "skills": [
+          "xinlvli",
+          "choujue"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "zhugedan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "gongao",
+          "juyi"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "gongao",
+          "juyi"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "zhangrang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "taoluan"
+        ]
+      },
+      "reference": {
+        "pack": "yijiang",
+        "hp": 3,
+        "skills": [
+          "taoluan"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "jiling",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "shuangren"
+        ]
+      },
+      "reference": {
+        "pack": "offline",
+        "hp": 4,
+        "skills": [
+          "shuangren"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "sunhao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 5,
+        "maxHp": 5,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "canshi",
+          "chouhai",
+          "guiming"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 5,
+        "skills": [
+          "recanshi",
+          "rechouhai",
+          "guiming"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "mobile",
+      "id": "shixie",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "biluan",
+          "lixia"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 3,
+        "skills": [
+          "olbiluan",
+          "relixia"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "simashi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "baiyi",
+          "jinglve"
+        ]
+      },
+      "reference": {
+        "pack": "mobile",
+        "hp": 4,
+        "skills": [
+          "baiyi",
+          "jinglve",
+          "shanli"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "simazhao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zhaoxin",
+          "tuishi"
+        ]
+      },
+      "reference": {
+        "pack": "mobile",
+        "hp": 3,
+        "skills": [
+          "xinfu_daigong",
+          "xinfu_zhaoxin"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "wangyuanji",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qianchong",
+          "shangjian"
+        ]
+      },
+      "reference": {
+        "pack": "mobile",
+        "hp": 3,
+        "skills": [
+          "xinfu_qianchong",
+          "xinfu_shangjian"
+        ],
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "jin_yanghu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "jin",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "mingfa",
+          "rongbei"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "huaiyuan",
+          "chongxin",
+          "dezhang"
+        ],
+        "group": "jin",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "duyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "jin",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "wuku",
+          "sanchen"
+        ]
+      },
+      "reference": {
+        "pack": "yingbian",
+        "hp": 4,
+        "skills": [
+          "sanchen",
+          "zhaotao"
+        ],
+        "group": "jin",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "zhugezhan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zuilun",
+          "fuyin"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 3,
+        "skills": [
+          "xinfu_zuilun",
+          "xinfu_fuyin"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "chendeng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zhouxuan",
+          "fengji"
+        ]
+      },
+      "reference": {
+        "pack": "mobile",
+        "hp": 3,
+        "skills": [
+          "zhouxuan",
+          "fengji"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "shenpei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 2,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "gangzhi",
+          "beizhan"
+        ]
+      },
+      "reference": {
+        "pack": "mobile",
+        "hp": 2,
+        "maxHp": 3,
+        "skills": [
+          "shouye",
+          "liezhi"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "wangji",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "qizhi",
+          "jinqu"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 3,
+        "skills": [
+          "qizhi",
+          "jinqu"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "guanqiujian",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zhengrong",
+          "hongju"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "zhengrong",
+          "hongju"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "yuanshu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "yongsi",
+          "weidi"
+        ]
+      },
+      "reference": {
+        "pack": "sp",
+        "hp": 4,
+        "skills": [
+          "yongsi",
+          "weidi"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "old_yuanshu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "wangzun",
+          "tongji"
+        ]
+      },
+      "reference": {
+        "pack": "mobile",
+        "hp": 4,
+        "skills": [
+          "xinyongsi",
+          "yjixi"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "old_zhonghui",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "zhenggong",
+          "old_quanji"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 3,
+        "skills": [
+          "zzhenggong",
+          "zquanji",
+          "zbaijiang"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "old_wangyi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "old_zhenlie",
+          "old_miji"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 3,
+        "skills": [
+          "oldzhenlie",
+          "oldmiji"
+        ],
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "old_xusheng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "old_pojun"
+        ]
+      },
+      "reference": {
+        "pack": "old",
+        "hp": 4,
+        "skills": [
+          "pojun"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "old",
+      "id": "old_zhoutai",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "old_buqu"
+        ]
+      },
+      "reference": {
+        "pack": "shenhua",
+        "hp": 4,
+        "skills": [
+          "gzbuqu"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_zhongyao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_zuoding",
+          "clan_huomo"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanchengqi",
+          "clanjieli",
+          "clanbaozu"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_zhonghui",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_yuzhi",
+          "clan_xieshu"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "maxHp": 4,
+        "skills": [
+          "clanyuzhi",
+          "clanxieshu",
+          "clanbaozu"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_zhongyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_jiejian",
+          "clan_huanghan"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanjiejian",
+          "clanhuanghan",
+          "clanbaozu"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_zhongyan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "jin",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_guangu",
+          "clan_xiaoyong"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanguangu",
+          "clanxiaoyong",
+          "clanbaozu"
+        ],
+        "group": "jin",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_xunyou",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_baichu",
+          "clan_qice"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanbaichu",
+          "clandaojie"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_xunyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_zhinang",
+          "clan_dinghan"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clandingan",
+          "clanfuning",
+          "clandaojie"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_xunshu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_shenjun",
+          "clan_balong"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanshenjun",
+          "clanbalong",
+          "clandaojie"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_xuncai",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_lieshi",
+          "clan_dianzhan"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanlieshi",
+          "clandianzhan",
+          "clanhuanyin",
+          "clandaojie"
+        ],
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_xuncan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_yunshen",
+          "clan_shangshen"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanyunshen",
+          "clanshangshen",
+          "clanfenchai",
+          "clandaojie"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_xunchen",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_sankuang",
+          "clan_beishi"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clansankuang",
+          "clanbeishi",
+          "clandaojie"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_wuxian",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_yirong",
+          "clan_guixiang"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanyirong",
+          "clanguixiang",
+          "clanmuyin"
+        ],
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_wuban",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_zhanding",
+          "clan_muyin"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 4,
+        "skills": [
+          "clanzhanding",
+          "clanmuyin"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_wukuang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_lianzhu",
+          "clan_muyin"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 4,
+        "skills": [
+          "clanlianzhu",
+          "clanmuyin"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_wangyun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_jiexuan",
+          "clan_mingjie"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanjiexuan",
+          "clanmingjie",
+          "clanzhongliu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_wanghun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "jin",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_fuxun",
+          "clan_chenya"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanfuxun",
+          "clanchenya",
+          "clanzhongliu"
+        ],
+        "group": "jin",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_wanglun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_qiuxin",
+          "clan_jianyuan"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanqiuxin",
+          "clanjianyuan",
+          "clanzhongliu"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_hanshao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_fangzhen",
+          "clan_liuju"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanfangzhen",
+          "clanliuju",
+          "clanxumin"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_hanrong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_lianhe",
+          "clan_huanjia"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanlianhe",
+          "clanhuanjia",
+          "clanxumin"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_luji",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_huaiju",
+          "clan_zhenglun"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clangailan",
+          "clanfennu",
+          "clanzelie"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "clan",
+      "id": "clan_yangxiu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "clan_danlao",
+          "clan_jilei"
+        ]
+      },
+      "reference": {
+        "pack": "clan",
+        "hp": 3,
+        "skills": [
+          "clanjiewu",
+          "clangaoshi",
+          "clanquhuo"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_caocao",
+      "found": false,
+      "basicFieldsMatch": false,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_jianxiong",
+          "tw_lingfa"
+        ]
+      },
+      "reference": null
+    },
+    {
+      "pack": "tw",
+      "id": "tw_maliang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_zishu",
+          "tw_yingyuan"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 3,
+        "skills": [
+          "twrangyi",
+          "twbaimei"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_xiahouba",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_baobian"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 4,
+        "skills": [
+          "twyanqin",
+          "twbaobian"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_zhaoxiang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_fanghun",
+          "tw_fuhan"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 4,
+        "skills": [
+          "refanghun",
+          "twfuhan",
+          "twqueshi"
+        ],
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_beimihu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "tw_zongkui",
+          "tw_guju"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 3,
+        "skills": [
+          "zongkui",
+          "guju",
+          "baijia",
+          "bingzhao"
+        ],
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_zhugeguo",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_qirang",
+          "tw_yuhua"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 3,
+        "skills": [
+          "twqirang",
+          "twyuhua"
+        ],
+        "group": "shu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_re_fazheng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_enyuan",
+          "tw_xuanhuo"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 3,
+        "skills": [
+          "twxuanhuo",
+          "twenyuan"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_gongsunfan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_huiyuan"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 4,
+        "skills": [
+          "twhuiyuan",
+          "twshoushou"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_zhangji",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_lvelue",
+          "tw_tunjun"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 3,
+        "skills": [
+          "twdingzhen",
+          "twyouye"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_fuwan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_moukui"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 4,
+        "skills": [
+          "twmoukui"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_chenzhen",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_shameng"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 3,
+        "skills": [
+          "twmuyue",
+          "twchayi"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_sb_xiahoudun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 1,
+        "skills": [
+          "tw_ganglie",
+          "tw_qingjian"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 4,
+        "maxHp": 4,
+        "skills": [
+          "twsbganglie",
+          "twsbqingjian"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 1
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_dengzhi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_jimeng",
+          "tw_shuaiyan"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 3,
+        "skills": [
+          "twjimeng",
+          "shuaiyan"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_dingfeng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_duanbing",
+          "tw_fenxun"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 4,
+        "skills": [
+          "twqijia",
+          "twzhuchen"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_feiyi",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_jianyu",
+          "tw_shengxi"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 3,
+        "skills": [
+          "twshengxi",
+          "twkuanji"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_fuhuanghou",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_zhuikong",
+          "tw_qiuyuan"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 3,
+        "skills": [
+          "rezhuikong",
+          "xinqiuyuan"
+        ],
+        "group": "qun",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_guohuai",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_jingce"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 4,
+        "skills": [
+          "twjingce",
+          "yuzhang"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_guyong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_shenxing",
+          "tw_bingyi"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 3,
+        "skills": [
+          "twgyshenxing",
+          "twbingyi"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_huangfusong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_fenyue",
+          "tw_taoluan"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 4,
+        "skills": [
+          "twtaoluan",
+          "twshiji",
+          "twzhengjun"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "tw",
+      "id": "tw_chengpu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "tw_lihuo",
+          "tw_chunlao"
+        ]
+      },
+      "reference": {
+        "pack": "tw",
+        "hp": 4,
+        "skills": [
+          "twlihuo",
+          "twchunlao"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_caocao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_zhenglue",
+          "jsrg_huilie"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgzhenglve",
+          "jsrghuilie"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_liubei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_jishan",
+          "jsrg_zhenqiao"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgjishan",
+          "jsrgzhenqiao"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_sunjian",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_pingtao",
+          "jsrg_juelie"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgpingtao",
+          "jsrgjuelie"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_zhangjiao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_xiangru",
+          "jsrg_wudao"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgxiangru",
+          "jsrgwudao"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_dongzhuo",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_guanshi",
+          "jsrg_cangxiong"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgguanshi",
+          "jsrgcangxiong",
+          "jsrgjiebing"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_lvbu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 5,
+        "maxHp": 5,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_wuchang",
+          "jsrg_qingjiao"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 5,
+        "skills": [
+          "jsrgwuchang",
+          "jsrgqingjiao",
+          "jsrgchengxu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_yuanshao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "jsrg_zhimeng",
+          "jsrg_tianyu"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgzhimeng",
+          "jsrgtianyu",
+          "jsrgzhuni",
+          "jsrghezhi"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_xuyou",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_lipan",
+          "jsrg_qingxi"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 3,
+        "skills": [
+          "jsrglipan",
+          "jsrgqingxi",
+          "jsrgjinmie"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_sunce",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "jsrg_duxing",
+          "jsrg_zhiheng"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgduxing",
+          "jsrgzhiheng",
+          "jsrgzhasi",
+          "jsrgbashi"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_pangtong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_manjuan",
+          "jsrg_yangming"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 3,
+        "skills": [
+          "jsrgmanjuan",
+          "jsrgyangming"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_jiangwei",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_jinfa",
+          "jsrg_fumou"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgjinfa",
+          "jsrgfumou",
+          "jsrgxuanfeng"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_guojia",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_qingzi",
+          "jsrg_dingce"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 3,
+        "skills": [
+          "jsrgqingzi",
+          "jsrgdingce",
+          "jsrgzhenfeng"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_simazhao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_zhaoxiong",
+          "jsrg_weisi"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgqiantun",
+          "jsrgxiezheng",
+          "jsrgzhaoxiong"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_zhugeliang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_wentian",
+          "jsrg_chushi"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 3,
+        "skills": [
+          "jsrgwentian",
+          "jsrgchushi",
+          "jsrgyinlve"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_huangfusong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_guanhuo",
+          "jsrg_juxia"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgguanhuo",
+          "jsrg_new_juxia"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_guanyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 5,
+        "maxHp": 5,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_guanjue",
+          "jsrg_nianzhan"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 5,
+        "skills": [
+          "jsrgguanjue",
+          "jsrgnianen"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_machao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_zhuiming",
+          "jsrg_tieji"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgzhuiming",
+          "mashu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_luxun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_youjin",
+          "jsrg_dailao"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 3,
+        "skills": [
+          "jsrgyoujin",
+          "jsrgdailao",
+          "jsrgzhubei"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_dengai",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_piqi",
+          "jsrg_zhoulin"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgpiqi",
+          "jsrgzhoulin"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "jsrg",
+      "id": "jsrg_lukang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "jsrg_lianbi",
+          "jsrg_keji"
+        ]
+      },
+      "reference": {
+        "pack": "jsrg",
+        "hp": 4,
+        "skills": [
+          "jsrgzhuwei",
+          "jsrgkuangjian"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_caoren",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_shoushu",
+          "star_sujun"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 4,
+        "skills": [
+          "starsujun",
+          "starlifeng"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_dingfeng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_guifeng",
+          "star_duanbing"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 4,
+        "skills": [
+          "stardangchen",
+          "starjianyu"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_dongyun",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_bingzheng",
+          "star_sheyan"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 4,
+        "skills": [
+          "starzhengting",
+          "starbishi"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_dongzhuo",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 5,
+        "maxHp": 5,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "star_weilin",
+          "star_baonue"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 5,
+        "skills": [
+          "starweilin",
+          "starzhangrong",
+          "starhaoshou"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_fazheng",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_zhiji",
+          "star_anji"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 3,
+        "skills": [
+          "starzhiji",
+          "staranji"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_jiangwan",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_zhenting",
+          "star_chongshi"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 3,
+        "skills": [
+          "starzhenting",
+          "starchiguo"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_sunjian",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 4,
+        "maxHp": 5,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_ruijun",
+          "star_gangyi"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 4,
+        "maxHp": 5,
+        "skills": [
+          "starruijun",
+          "stargangyi"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_sunshangxiang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_yinli",
+          "star_xiaoji"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 3,
+        "skills": [
+          "starsaying",
+          "starjiaohao"
+        ],
+        "group": "wu",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_taishici",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_hanzhan",
+          "star_tianyi"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 4,
+        "skills": [
+          "starchongwei",
+          "starchongzu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_wenchou",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_juezhan"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 4,
+        "skills": [
+          "starlianzhan",
+          "starweiming"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_xiahouba",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_baobian"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 4,
+        "skills": [
+          "starweigu",
+          "starjuefa"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_xunyu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_anqu",
+          "star_jieming"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 3,
+        "skills": [
+          "staranshu",
+          "starkuangzuo"
+        ],
+        "group": "wei",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_yanliang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_shuangxiong"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 4,
+        "skills": [
+          "starjizhan",
+          "starcuxia"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_yuanshao",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "star_luanji",
+          "star_xueyi"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 4,
+        "skills": [
+          "starxiaoyan",
+          "starzongshi",
+          "starjiaowang",
+          "staraoshi"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_yuanshu",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0,
+        "skills": [
+          "star_yongsi",
+          "star_wangzun"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 4,
+        "skills": [
+          "starcanxi",
+          "starpizhi",
+          "starzhonggu"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": true,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_zhangchunhua",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": true,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_liangyan",
+          "star_minghui"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 3,
+        "skills": [
+          "starliangyan",
+          "starminghui"
+        ],
+        "group": "wei",
+        "sex": "female",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_zhanghe",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 4,
+        "maxHp": 4,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_qiaobian",
+          "star_zhilve"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 4,
+        "skills": [
+          "starjunxi",
+          "starjixian"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_zhangrang",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_taoluan"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 3,
+        "skills": [
+          "starduhai",
+          "starlingse"
+        ],
+        "group": "qun",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_zhangsong",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_qiangzhi",
+          "star_xiantu"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 3,
+        "skills": [
+          "starxisong",
+          "starfanglang"
+        ],
+        "group": "shu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    },
+    {
+      "pack": "xinghuo",
+      "id": "star_zhugejin",
+      "found": true,
+      "basicFieldsMatch": true,
+      "normalizedSkillListMatch": false,
+      "local": {
+        "hp": 3,
+        "maxHp": 3,
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0,
+        "skills": [
+          "star_huanshi",
+          "star_hongyuan"
+        ]
+      },
+      "reference": {
+        "pack": "sp2",
+        "hp": 3,
+        "skills": [
+          "starzunjian",
+          "starhongya"
+        ],
+        "group": "wu",
+        "sex": "male",
+        "isZhugong": false,
+        "hujia": 0
+      }
+    }
+  ]
+}

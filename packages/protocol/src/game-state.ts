@@ -7,7 +7,7 @@ export type CardSuit = z.infer<typeof CardSuitSchema>;
 export const CardNatureSchema = z.enum(["fire", "thunder", "ice", "stab", ""]);
 export type CardNature = z.infer<typeof CardNatureSchema>;
 
-export const KingdomSchema = z.enum(["wei", "shu", "wu", "qun", "shen"]);
+export const KingdomSchema = z.enum(["wei", "shu", "wu", "qun", "shen", "jin"]);
 export type Kingdom = z.infer<typeof KingdomSchema>;
 
 export const IdentitySchema = z.enum([
@@ -43,6 +43,8 @@ export const CardSnapshotSchema = z.object({
   type: z.enum(["basic", "trick", "delay", "equip"]).optional(),
   subtype: z.string().optional(),
   viewAs: z.string().optional(),
+  viewAsNature: CardNatureSchema.optional(),
+  yingbianTags:z.array(z.string()).optional(),
 });
 export type CardSnapshot = z.infer<typeof CardSnapshotSchema>;
 
@@ -89,6 +91,7 @@ export const ClientGameStateSchema = z.object({
   /** Only populated for the viewing player; null for spectators */
   viewerPlayerId: z.string().nullable(),
   myHand: z.array(CardSnapshotSchema),
+  myStoredCards: z.array(CardSnapshotSchema).optional(),
   myIdentity: IdentitySchema.nullable(),
   winner: z.string().nullable().optional(),
 });

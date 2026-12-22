@@ -147,16 +147,7 @@ export const FENG_SKILLS: SkillDefinition[] = [
       const blacks = player.getCards("he").filter((c) => isBlackSuit(c.suit));
       const chosen = await match.askChooseCard(player, blacks, [1, 1], "【鬼道】选择一张黑色牌替换判定牌", false);
       if (chosen.length !== 1) return;
-      const oldJudge = event.judgeCard as CardEntity | undefined;
-      const processingParent = oldJudge?.parentNode ?? null;
-      if (oldJudge) {
-        await match.gain(player, [oldJudge], null);
-      }
-      event.judgeCard = chosen[0]!;
-      if (processingParent) {
-        processingParent.appendChild(chosen[0]!);
-      }
-      match.log(`${player.nickname} 发动【鬼道】替换了判定牌`);
+      await match.retrial(player,event,chosen[0]!,true);
     },
   },
   {

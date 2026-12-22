@@ -50,6 +50,7 @@ function showToast(message: string): void {
   existing?.remove();
   const el = document.createElement("div");
   el.className = "toast";
+  el.setAttribute("role", "status");
   el.textContent = message;
   document.body.appendChild(el);
   if (toastTimer !== null) window.clearTimeout(toastTimer);
@@ -68,65 +69,99 @@ ws.onMessage((msg) => {
       render();
       break;
     case "error":
+      if (msg.payload.code === "UNAUTHORIZED") logout();
+      if (msg.payload.code === "INVALID_CHOICE") {
+        submittedId = null;
+        ws.send({ type: "game:reconnect" });
+      }
       showToast(msg.payload.message);
       break;
     case "lobby:list":
       state.rooms = msg.payload.rooms;
-      render();
+      if (!state.currentRoom) render();
       break;
     case "room:state":
-      state.currentRoom = msg.payload.room;
-      if (!msg.payload.room) {
+      if (!msg.payload.room || (state.currentRoom && msg.payload.room.id !== state.currentRoom.id)) {
         state.gameState = null;
         state.pendingChoice = null;
-        state.recentEvents = [];
+        state.recentEvents = []; queuedFx = []; submittedId = null;
       }
+      state.currentRoom = msg.payload.room;
       render();
       break;
     case "room:chat":
       if (state.currentRoom && state.currentRoom.id === msg.payload.roomId) {
-        state.currentRoom.chat = [...state.currentRoom.chat, msg.payload];
+        state.currentRoom.chat = [...state.currentRoom.chat, msg.payload].slice(-100);
         render();
       }
       break;
     case "game:state":
+      if (state.currentRoom && msg.payload.roomId !== state.currentRoom.id) break;
+      if (state.gameState?.gameId === msg.payload.gameId && msg.payload.seq < state.gameState.seq) break;
+      audio.prepare();
       state.gameState = msg.payload;
       render();
       break;
     case "game:events":
+      if (state.currentRoom && msg.payload.roomId !== state.currentRoom.id) break;
       state.recentEvents = [...state.recentEvents, ...msg.payload.events].slice(-60);
-      if (state.gameState) {
-        audio.handleVisualEvents(msg.payload.events, state.gameState.players);
-        if (currentArenaEl) {
-          playVisualEffects(currentArenaEl, msg.payload.events, state.gameState.players);
-        }
+      queuedFx = [...queuedFx, ...msg.payload.events].slice(-30);
+      render();
+      break;
+    case "game:choice_closed":
+      if (state.pendingChoice?.choiceId === msg.payload.choiceId) {
+        state.pendingChoice = null; submittedId = null; render();
       }
       break;
     case "game:choice_request":
+      if (state.currentRoom && msg.payload.roomId !== state.currentRoom.id) break;
+      submittedId = null;
       state.pendingChoice = msg.payload;
       render();
       break;
   }
 });
 
+let submittedId: string | null = null;
+let renderFrame = 0;
+let queuedFx: VisualEvent[] = [];
+function render(): void {
+  if (renderFrame) return;
+  renderFrame = requestAnimationFrame(() => {
+    renderFrame = 0;
+    paint();
+    if (currentArenaEl && state.gameState && queuedFx.length) {
+      const fx = queuedFx; queuedFx = [];
+      audio.handleVisualEvents(fx, state.gameState.players);
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        playVisualEffects(currentArenaEl, fx, state.gameState.players);
+    }
+  });
+}
+
 function logout(): void {
   ws.disconnect();
   setStoredToken(null);
   state.token = null;
   state.user = null;
-  state.rooms = [];
+  state.rooms = []; queuedFx = []; state.recentEvents = []; submittedId = null;
   state.currentRoom = null;
   state.gameState = null;
   state.pendingChoice = null;
   render();
 }
 
-function render(): void {
+function paint(): void {
   const inBattle = Boolean(state.token && state.user && state.gameState);
   document.documentElement.classList.toggle("in-battlefield", inBattle);
   document.body.classList.toggle("in-battlefield", inBattle);
-  appRoot.innerHTML = "";
-  currentArenaEl = null;
+  const previousContent = inBattle && currentArenaEl?.isConnected ? currentArenaEl.closest("main") : null;
+  const chat = appRoot.querySelector<HTMLInputElement>(".chat-form input");
+  const chatValue = chat?.value; const chatFocus = chat && chat === document.activeElement;
+  const prevRoom = chat?.dataset.room;
+  const cursor = chatFocus ? chat.selectionStart : null;
+  document.body.classList.toggle("game-offline", !state.wsConnected);
+  if (!previousContent) { appRoot.replaceChildren(); currentArenaEl = null; }
 
   if (!state.user || !state.token) {
     renderAuthView(appRoot, (auth) => {
@@ -162,13 +197,13 @@ function render(): void {
   userBar.append(statusDot, nameSpan, logoutBtn);
 
   topbar.append(brand, userBar);
-  appRoot.appendChild(topbar);
+  if (!previousContent) appRoot.appendChild(topbar);
 
-  const content = document.createElement("main");
+  const content = previousContent ?? document.createElement("main");
   content.style.flex = "1";
   content.style.display = "flex";
   content.style.flexDirection = "column";
-  appRoot.appendChild(content);
+  if (!previousContent) appRoot.appendChild(content);
 
   if (state.gameState && (state.currentRoom?.status === "playing" || state.currentRoom?.status === "finished")) {
     currentArenaEl = renderBattlefieldView(
@@ -179,9 +214,9 @@ function render(): void {
       {
         onLeaveRoom: () => ws.send({ type: "room:leave" }),
         onSubmitChoice: (response) => {
-          state.pendingChoice = null;
-          ws.send({ type: "game:choice_response", payload: response });
-          render();
+          if (submittedId === response.choiceId) return;
+          if (ws.send({ type: "game:choice_response", payload: response })) submittedId = response.choiceId;
+          else showToast("连接中断，恢复连接后再选择");
         },
         onToggleMute: () => audio.toggleMute(),
         isMuted: () => audio.isMuted(),
@@ -197,6 +232,12 @@ function render(): void {
       onSendChat: (text) => ws.send({ type: "room:chat", payload: { text } }),
       onUpdateConfig: (patch) => ws.send({ type: "room:config", payload: patch }),
     });
+    const next = content.querySelector<HTMLInputElement>(".chat-form input");
+    if (next) {
+      next.dataset.room = state.currentRoom.id;
+      if (chatValue && prevRoom === state.currentRoom.id) next.value = chatValue;
+      if (chatFocus && prevRoom === state.currentRoom.id) { next.focus(); if (cursor !== null) next.setSelectionRange(cursor, cursor); }
+    }
   } else {
     renderLobbyView(content, state.rooms, {
       onRefresh: () => ws.send({ type: "lobby:list" }),

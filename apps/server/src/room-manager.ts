@@ -1,12 +1,15 @@
 import crypto from "node:crypto";
 import {
+  CHARACTER_PACKS,
   ChoiceBridge,
   GameContext,
   IdentityAI,
   IdentityMatch,
   PlayerEntity,
   projectClientGameState,
+  projectClientGameStates,
 } from "@noname/engine";
+import {DEFAULT_CARD_PACKS,DEFAULT_CHARACTER_PACKS} from "@noname/protocol";
 import type {
   ChatMessage,
   ChoiceRequest,
@@ -65,19 +68,51 @@ export interface RoomInstance {
 }
 
 export interface RoomCallbacks {
+  offlineGraceMs?:number;
+  onRoomExpired?: (roomId:string)=>void;
+  onChoiceClosed?: (roomId: string, playerId: string, choiceId: string) => void;
   onChoiceRequest?: (roomId: string, playerId: string, request: ChoiceRequest) => void;
   onVisualEvent?: (roomId: string, event: VisualEvent) => void;
   onStateBroadcast?: (roomId: string, statesByUser: Map<string, ClientGameState>) => void;
   onRoomFinished?: (roomId: string, room: RoomDetail) => void;
 }
 
+const CARD_PACK_IDS = new Set(["standard","extra","yingbian","yingbian-full"]);
+function canonicalCardPacks(packs:string[]):string[] {
+  if (!packs.length || packs.some(id=>!CARD_PACK_IDS.has(id))) throw new RoomError("UNKNOWN_CARD_PACK","请至少选择一个受支持的牌堆");
+  return packs.includes("yingbian-full") ? ["yingbian-full"] : [...new Set(packs)];
+}
+
+function supportedCharacters(packs:string[]):string[] {
+  if (!packs.length || packs.some(id=>!Object.hasOwn(CHARACTER_PACKS,id))) throw new RoomError("UNKNOWN_CHARACTER_PACK","请至少选择一个受支持的武将包");
+  return [...new Set(packs)];
+}
+
 export class RoomManager {
   private readonly rooms = new Map<string, RoomInstance>();
   private readonly userRoomMap = new Map<string, string>();
   private readonly callbacks: RoomCallbacks;
+  private readonly offlineTimers=new Map<string,ReturnType<typeof setTimeout>>();
 
   constructor(callbacks: RoomCallbacks = {}) {
     this.callbacks = callbacks;
+  }
+
+  private updateOccupancy(room:RoomInstance):void {
+    const timer=this.offlineTimers.get(room.id);
+    if(room.seats.some(s=>s.kind==="human" && s.connected)) {
+      if(timer) clearTimeout(timer);
+      this.offlineTimers.delete(room.id);return;
+    }
+    if (timer) return;
+    const expiry=setTimeout(()=>{
+      this.offlineTimers.delete(room.id);
+      if (!this.rooms.has(room.id) || room.seats.some(s=>s.kind==="human"&&s.connected)) return;
+      this.rooms.delete(room.id);
+      for(const seat of room.seats) if(seat.kind==="human") this.userRoomMap.delete(seat.userId);
+      room.match?.stop();this.callbacks.onRoomExpired?.(room.id);
+    },this.callbacks.offlineGraceMs??15*60*1000);
+    expiry.unref();this.offlineTimers.set(room.id,expiry);
   }
 
   private createEmptySeats(maxPlayers: number): RoomSeat[] {
@@ -168,6 +203,7 @@ export class RoomManager {
   }
 
   createRoom(host: UserProfile, config: Omit<RoomConfig, "cardPacks" | "characterPacks"> & { cardPacks?: string[]; characterPacks?: string[] }): RoomDetail {
+    if (config.mode !== "identity") throw new RoomError("UNSUPPORTED_MODE", "该规则尚未移植，请选择身份局");
     if (this.userRoomMap.has(host.id)) {
       throw new RoomError("ALREADY_IN_ROOM", "你已经在房间中，请先退出当前房间");
     }
@@ -194,8 +230,8 @@ export class RoomManager {
         maxPlayers: config.maxPlayers,
         autoFillAI: config.autoFillAI,
         enabledPacks: [...config.enabledPacks],
-        cardPacks: [...(config.cardPacks ?? ["standard", "extra"])],
-        characterPacks: [...(config.characterPacks ?? ["standard", "feng", "huo", "lin", "shan", "refresh", "shen", "yijiang", "sb", "sp", "mobile", "old"])],
+        cardPacks: canonicalCardPacks(config.cardPacks ?? DEFAULT_CARD_PACKS),
+        characterPacks: supportedCharacters(config.characterPacks ?? DEFAULT_CHARACTER_PACKS),
         password: config.password || undefined,
       },
       seats,
@@ -275,17 +311,26 @@ export class RoomManager {
     );
 
     if (remainingHumans.length === 0) {
-      room.choiceBridge?.cancelAll();
+      room.match?.stop();
       this.rooms.delete(roomId);
+      clearTimeout(this.offlineTimers.get(roomId));this.offlineTimers.delete(roomId);
       return { roomId, deleted: true, room: null };
     }
 
+    const departed = room.gameContext?.game.getPlayerById(userId);
+    if (departed && room.status === "playing") {
+      departed.connected = false;
+      departed.isAI = true;
+      room.seats[idx] = { kind: "ai", botId: departed.playerId, seatIndex: idx, aiLevel: "normal", nickname: departed.nickname };
+      room.choiceBridge?.cancelForPlayer(userId);
+    }
     if (room.hostUserId === userId) {
       const nextHost = remainingHumans[0]!;
       room.hostUserId = nextHost.userId;
       nextHost.ready = true;
     }
 
+    this.updateOccupancy(room);
     return { roomId, deleted: false, room: this.toDetail(room) };
   }
 
@@ -295,6 +340,7 @@ export class RoomManager {
     for (const seat of room.seats) {
       if (seat.kind === "human" && seat.userId === userId) {
         seat.connected = connected;
+        this.updateOccupancy(room);
         const entity = room.gameContext?.game.getPlayerById(userId);
         if (entity) {
           entity.connected = connected;
@@ -335,21 +381,22 @@ export class RoomManager {
       throw new RoomError("ROOM_ALREADY_STARTED", "游戏进行中无法修改设置");
     }
 
+    const safeCharPacks=patch.characterPacks===undefined ? undefined : supportedCharacters(patch.characterPacks);
+    const safeCardPacks=patch.cardPacks===undefined ? undefined : canonicalCardPacks(patch.cardPacks);
+    if (patch.mode !== undefined && patch.mode !== "identity") throw new RoomError("UNSUPPORTED_MODE", "此版本仅支持身份局");
+    if (patch.maxPlayers !== undefined && patch.maxPlayers < room.seats.filter((s) => s.kind !== "empty").length)
+      throw new RoomError("MAX_PLAYERS_TOO_SMALL", "最大人数不能小于当前已入座人数");
     if (patch.name !== undefined) room.config.name = patch.name;
     if (patch.mode !== undefined) room.config.mode = patch.mode;
     if (patch.autoFillAI !== undefined) room.config.autoFillAI = patch.autoFillAI;
     if (patch.enabledPacks !== undefined) room.config.enabledPacks = [...patch.enabledPacks];
-    if (patch.cardPacks !== undefined && patch.cardPacks.length > 0) room.config.cardPacks = [...patch.cardPacks];
-    if (patch.characterPacks !== undefined && patch.characterPacks.length > 0) room.config.characterPacks = [...patch.characterPacks];
+    if (safeCardPacks) room.config.cardPacks = safeCardPacks;
+    if (safeCharPacks) room.config.characterPacks = safeCharPacks;
     if (patch.password !== undefined) {
       room.config.password = patch.password || undefined;
     }
 
     if (patch.maxPlayers !== undefined && patch.maxPlayers !== room.config.maxPlayers) {
-      const occupiedCount = room.seats.filter((s) => s.kind !== "empty").length;
-      if (patch.maxPlayers < occupiedCount) {
-        throw new RoomError("MAX_PLAYERS_TOO_SMALL", "最大人数不能小于当前已入座人数");
-      }
       const nextSeats: RoomSeat[] = [];
       for (let i = 0; i < patch.maxPlayers; i++) {
         const existing = room.seats[i];
@@ -508,12 +555,18 @@ export class RoomManager {
     const ai = new IdentityAI();
     let matchRef: IdentityMatch | null = null;
 
+    let flush = () => {};
+    let aiSteps=0;
     const bridge = new ChoiceBridge({
+      onChoiceClosed: (playerId, choiceId) => this.callbacks.onChoiceClosed?.(room.id, playerId, choiceId),
       dispatchToHuman: (playerId, req) => {
+        flush(); // The visible hand/targets must reach the player before their choice.
         this.callbacks.onChoiceRequest?.(room.id, playerId, req);
       },
-      solveForAI: (req) => {
-        if (!matchRef) {
+      solveForAI: async (req) => {
+        // A flood of resolved AI promises would otherwise monopolize the Node event loop.
+        if (++aiSteps % 32 === 0) await new Promise<void>(resolve=>setImmediate(resolve));
+        if (!matchRef || matchRef.gameOver) {
           return { choiceId: req.choiceId, confirmed: false };
         }
         return ai.solveChoice(req, matchRef);
@@ -549,16 +602,13 @@ export class RoomManager {
       }
     }
 
-    const projectAll = (): Map<string, ClientGameState> => {
-      const map = new Map<string, ClientGameState>();
-      for (const seat of room.seats) {
-        if (seat.kind === "human") {
-          map.set(seat.userId, projectClientGameState(ctx, seat.userId));
-        }
-      }
-      return map;
+    const projectAll = () => projectClientGameStates(ctx, this.getRoomHumanUserIds(room.id));
+    let scheduled: ReturnType<typeof setImmediate> | null = null;
+    flush = () => {
+      if (!scheduled) return;
+      clearImmediate(scheduled); scheduled = null;
+      if (this.rooms.has(room.id) && room.status === "playing") this.callbacks.onStateBroadcast?.(room.id, projectAll());
     };
-
     const match = new IdentityMatch({
       ctx,
       bridge,
@@ -566,7 +616,7 @@ export class RoomManager {
       cardPacks: room.config.cardPacks,
       characterPacks: room.config.characterPacks,
       onStateChange: () => {
-        this.callbacks.onStateBroadcast?.(room.id, projectAll());
+        if (!scheduled) scheduled = setImmediate(flush);
       },
     });
     matchRef = match;
@@ -581,26 +631,39 @@ export class RoomManager {
     room.choiceBridge = bridge;
     room.match = match;
 
-    const initialStates = projectAll();
 
     // Run match asynchronously on the server event loop
     void match
       .start()
       .then(() => {
         if (this.rooms.has(room.id)) {
-          room.status = "finished";
+          room.status = "finished"; flush();
           this.callbacks.onStateBroadcast?.(room.id, projectAll());
           this.callbacks.onRoomFinished?.(room.id, this.toDetail(room));
         }
       })
       .catch(() => {
         if (this.rooms.has(room.id)) {
+          // Surface a stopped match as interrupted, never as a normal win.
           room.status = "finished";
+          room.match?.stop();
+          ctx._status.phase = "gameOver";
+          ctx._status.winner = "interrupted";
+          ctx.nextSeq();
+          this.callbacks.onStateBroadcast?.(room.id, projectAll());
           this.callbacks.onRoomFinished?.(room.id, this.toDetail(room));
         }
       });
 
-    return { room: this.toDetail(room), statesByUser: initialStates };
+    return { room: this.toDetail(room), statesByUser: projectAll() };
+  }
+
+  close(): void {
+    for (const timer of this.offlineTimers.values()) clearTimeout(timer);
+    this.offlineTimers.clear();
+    for (const room of this.rooms.values()) room.match?.stop();
+    this.rooms.clear();
+    this.userRoomMap.clear();
   }
 
   getGameStateForUser(userId: string): ClientGameState | null {

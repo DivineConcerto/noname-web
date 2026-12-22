@@ -6,7 +6,8 @@ export interface CharacterDefinition {
   id: string;
   zhName: string;
   sex: "male" | "female";
-  group: "wei" | "shu" | "wu" | "qun" | "shen";
+  group: "wei" | "shu" | "wu" | "qun" | "shen" | "jin";
+  hujia?: number;
   hp: number;
   maxHp?: number;
   skills: string[];
@@ -60,16 +61,10 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
     name: "奸雄",
     description: "当你受到伤害后，你可以获得对你造成伤害的牌。",
     trigger: { target: "damageAfter" },
-    filter: (_match, event) => {
-      const card = event.card as CardEntity | undefined;
-      return Boolean(card && card.parentNode && !(card.parentNode as { classList?: { contains: (c: string) => boolean } }).classList?.contains("handcards"));
-    },
-    content: async (match, event, player) => {
-      const card = event.card as CardEntity | undefined;
-      if (card) {
-        await match.gain(player, [card], null);
-        match.log(`${player.nickname} 发动【奸雄】获得了【${card.name}】`);
-      }
+    filter: (_match,event) => (event.cards??[]).some(c=>c instanceof CardEntity && !!(c.parentNode as CardEntity|null)?.classList.contains("special")),
+    content: async (match,event,player) => {
+      const available=(event.cards??[]).filter((c):c is CardEntity=>c instanceof CardEntity && !!(c.parentNode as CardEntity|null)?.classList.contains("special"));
+      if(available.length) await match.gain(player,available);
     },
   },
   {
@@ -119,15 +114,7 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
         false
       );
       if (chosen.length === 1) {
-        const oldJudge = event.judgeCard as CardEntity | undefined;
-        const processingParent = oldJudge?.parentNode ?? null;
-        if (oldJudge) {
-          await match.discard(player, [oldJudge]);
-        }
-        event.judgeCard = chosen[0]!;
-        if (processingParent) {
-          processingParent.appendChild(chosen[0]!);
-        }
+        await match.retrial(player,event,chosen[0]!,false);
         match.log(`${player.nickname} 发动【鬼才】修改了判定牌`);
       }
     },
@@ -216,29 +203,21 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
   {
     id: "yiji",
     name: "遗计",
-    description: "当你受到1点伤害后，你可以摸两张牌并分配给任意角色。",
+    description: "每受到1点伤害后，可将牌堆顶的两张牌任意分配给一至两名角色。",
     trigger: { target: "damageAfter" },
     filter: (_match, event) => Number(event.num ?? 1) > 0,
     content: async (match, event, player) => {
       const times = Number(event.num ?? 1);
       for (let i = 0; i < times; i++) {
         if (!player.alive) break;
-        const drawn = await match.draw(player, 2);
-        const others = match.alivePlayers.filter((p) => p !== player);
-        if (drawn.length > 0 && others.length > 0) {
-          const giveTargets = await match.askChooseTarget(
-            player,
-            others,
-            [1, 1],
-            "【遗计】选择一名角色交出摸到的牌（取消则留给自己）",
-            false
-          );
-          if (giveTargets.length === 1) {
-            const stillInHand = drawn.filter((c) => player.getCards("h").includes(c));
-            if (stillInHand.length > 0) {
-              await match.gain(giveTargets[0]!, stillInHand, player);
-            }
-          }
+        if (i>0 && !await match.askBool(player,"继续为另一点伤害发动【遗计】？")) continue;
+        let remaining=match.peekDrawPile(2);
+        while(remaining.length) {
+          const picked=remaining.length===1 ? [...remaining] : await match.askChooseCard(player,remaining,[1,remaining.length],"【遗计】选择这次分配的牌",true);
+          if(!picked.length) { await match.gain(player,remaining); break; }
+          const chosen=await match.askChooseTarget(player,match.alivePlayers,[1,1],"【遗计】选择接收者，也可选择自己",true);
+          await match.gain(chosen[0]??player,picked);
+          remaining=remaining.filter(c=>!picked.includes(c));
         }
       }
     },
@@ -275,7 +254,6 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
     name: "仁德",
     description: "出牌阶段，你可以将任意张手牌交给其他角色；本阶段累计给出至少两张时，你回复1点体力。",
     enable: ["phaseUse"],
-    usable: 3,
     canActivate: (match, player) =>
       player.getCards("h").length > 0 && match.alivePlayers.length > 1,
     activate: async (match, player) => {
@@ -334,23 +312,11 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
   {
     id: "guanxing",
     name: "观星",
-    description: "准备阶段，你可以观看牌堆顶的至多五张牌，将其中的任意张置于牌堆底。",
+    description: "准备阶段，可按存活人数观看牌堆顶至多五张牌，自由安排于牌堆顶或底。",
     trigger: { player: "phaseZhunbeiBegin" },
     content: async (match, _event, player) => {
       const count = Math.min(5, match.alivePlayers.length);
-      const topCards = match.peekDrawPile(count);
-      if (topCards.length === 0) return;
-      const toBottom = await match.askChooseCard(
-        player,
-        topCards,
-        [0, topCards.length],
-        "【观星】选择置于牌堆底的牌（其余保留在牌堆顶）",
-        false
-      );
-      const bottomSet = new Set(toBottom);
-      const stayTop = topCards.filter((c) => !bottomSet.has(c));
-      match.putOnDrawPileTop(stayTop);
-      match.putOnDrawPileBottom(toBottom);
+      await match.arrangeTopAndBottom(player,count,"观星");
     },
   },
   {
@@ -461,7 +427,7 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
     trigger: { target: "recoverBefore" },
     filter: (_match, event, player) => {
       const src = event.source;
-      return Boolean(src && src !== player && src.group === "wu" && player.identity === "zhu");
+      return Boolean(event.recoveryCardName==="tao" && src && src !== player && src.group === "wu" && player.identity === "zhu");
     },
     content: (_match, event) => {
       event.num = Number(event.num ?? 1) + 1;
@@ -491,7 +457,6 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
     name: "苦肉",
     description: "出牌阶段，你可以失去1点体力，然后摸两张牌。",
     enable: ["phaseUse"],
-    usable: 3,
     canActivate: (_match, player) => player.hp > 0,
     activate: async (match, player) => {
       match.incrementSkillUsage(player, "kurou");
@@ -618,8 +583,12 @@ export const STANDARD_CHARACTER_SKILLS: SkillDefinition[] = [
     description: "当你失去装备区里的一张牌后，你可以摸两张牌。",
     trigger: { player: "loseEquipAfter" },
     filter: (_match, _event, player) => player.alive,
-    content: async (match, _event, player) => {
-      await match.draw(player, 2);
+    content: async (match, event, player) => {
+      const count=event.cards?.length ?? 1;
+      for(let i=0;i<count && player.alive;i++){
+        if(i && !await match.askBool(player,"另一件装备也已失去，是否再发动【枭姬】？")) continue;
+        await match.draw(player,2);
+      }
     },
   },
   {

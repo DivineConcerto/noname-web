@@ -3,8 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ALL_CARD_META, ALL_CHARACTERS } from "@noname/engine";
 
-const BEAUTIFY_ROOT = "/workspace/refs/noname-for-dummies";
-const CORE_ROOT = "/workspace/refs/noname/apps/core";
+import { getAssetRoots } from "./asset-roots.js";
+const { beautifyRoot: BEAUTIFY_ROOT, coreRoot: CORE_ROOT } = getAssetRoots();
 
 function urlToDiskPath(url: string): string {
   const decoded = decodeURIComponent(url);
@@ -17,8 +17,8 @@ function urlToDiskPath(url: string): string {
   throw new Error(`Unexpected asset URL prefix: ${url}`);
 }
 
-describe("100% Zero-404 Asset Manifest Verification", () => {
-  it("resolves all 192 character portraits, all 43 card skins, all Spine .skel/.atlas effects, and core 十周年UI/手杀ui assets to real files on disk", () => {
+describe("Reference asset manifest verification", () => {
+  it("resolves every registered portrait and card skin, Spine atlas pages and selected 十周年UI/手杀ui assets", () => {
     const manifestPath = path.resolve(process.cwd(), "apps/web/src/data/asset-manifest.ts");
     const raw = fs.readFileSync(manifestPath, "utf8");
 
@@ -30,7 +30,7 @@ describe("100% Zero-404 Asset Manifest Verification", () => {
     const CARD_ART_URL = JSON.parse(cardMatch![1]!) as Record<string, string>;
     const CHARACTER_PORTRAIT_URL = JSON.parse(charMatch![1]!) as Record<string, string>;
 
-    // 1. Every single one of 192 generals must be mapped and exist on disk
+    // 1. Every registered general must be mapped and exist on disk
     expect(Object.keys(CHARACTER_PORTRAIT_URL).length).toBe(ALL_CHARACTERS.length);
     const missingChars: string[] = [];
     for (const ch of ALL_CHARACTERS) {
@@ -59,7 +59,11 @@ describe("100% Zero-404 Asset Manifest Verification", () => {
     for (const name of spineNames) {
       const baseDir = path.join(BEAUTIFY_ROOT, "extension/十周年UI/assets/animation");
       if (!fs.existsSync(path.join(baseDir, `${name}.skel`))) missingSpine.push(`${name}.skel`);
-      if (!fs.existsSync(path.join(baseDir, `${name}.atlas`))) missingSpine.push(`${name}.atlas`);
+      const atlas = path.join(baseDir, `${name}.atlas`);
+      if (!fs.existsSync(atlas)) missingSpine.push(atlas);
+      else for (const part of fs.readFileSync(atlas,"utf8").matchAll(/^([^:\s][^\r\n]*?\.(?:png|webp|jpg))\s*$/gim)) {
+        if (!fs.existsSync(path.join(baseDir,part[1]!))) missingSpine.push(part[1]!);
+      }
     }
     expect(missingSpine).toEqual([]);
 

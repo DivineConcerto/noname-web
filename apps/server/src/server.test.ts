@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { RoomManager } from "./room-manager.js";
+import { getAuthSecret } from "./auth.js";
 import { createServer, type ServerBundle } from "./app.js";
 
 describe("Server Auth, Room Lifecycle, and Asset Security", () => {
@@ -9,6 +11,40 @@ describe("Server Auth, Room Lifecycle, and Asset Security", () => {
       await bundle.app.close();
       bundle = null;
     }
+  });
+
+  it("keeps all-offline rooms for reconnect, then expires a genuinely abandoned room",async()=>{
+    vi.useFakeTimers();
+    const expired=vi.fn();const rm=new RoomManager({offlineGraceMs:1000,onRoomExpired:expired});
+    try {
+      const u={id:"a",username:"host",nickname:"测试",createdAt:0};
+      const room=rm.createRoom(u,{name:"重连",mode:"identity",maxPlayers:2,autoFillAI:true,enabledPacks:["standard"]});
+      rm.setConnected(u.id,false);await vi.advanceTimersByTimeAsync(800);rm.setConnected(u.id,true);
+      await vi.advanceTimersByTimeAsync(600);expect(rm.getRoomForUser(u.id)?.id).toBe(room.id);
+      rm.setConnected(u.id,false);await vi.advanceTimersByTimeAsync(1001);
+      expect(rm.getRoomForUser(u.id)).toBeUndefined();expect(expired).toHaveBeenCalledWith(room.id);
+    } finally {rm.close();vi.useRealTimers();}
+  });
+
+  it("requires an explicit production signing key and accepts local development mode",()=>{
+    expect(()=>getAuthSecret(undefined,true)).toThrow(/JWT_SECRET/);
+    expect(()=>getAuthSecret("short",true)).toThrow(/32 bytes/);
+    expect(getAuthSecret(undefined,false)).toBeTruthy();
+    expect(getAuthSecret("s".repeat(32),true)).toHaveLength(32);
+  });
+
+  it("rejects unavailable modes atomically and releases the room after its last human leaves",async()=>{
+    bundle = await createServer({dbPath:":memory:"});
+    const u = (await bundle.authService.register({username:"owner",password:"testpassword",nickname:"房主"})).user;
+    const rm = bundle.roomManager;
+    const room=rm.createRoom(u,{name:"原房间",mode:"identity",maxPlayers:2,autoFillAI:true,enabledPacks:["standard"]});
+    expect(()=>rm.updateConfig(u.id,{name:"不应生效",mode:"guozhan"})).toThrow();
+    expect(()=>rm.updateConfig(u.id,{name:"不应生效",characterPacks:["unknown-pack"]})).toThrow();
+    expect(()=>rm.updateConfig(u.id,{name:"不应生效",cardPacks:[]})).toThrow();
+    expect(rm.getRoomForUser(u.id)?.config.name).toBe("原房间");
+    rm.startGame(u.id); expect(rm.getRoomForUser(u.id)?.status).toBe("playing");
+    expect(rm.leaveRoom(u.id)).toMatchObject({deleted:true,roomId:room.id});
+    expect(rm.listRooms()).toHaveLength(0);
   });
 
   it("handles register, duplicate check, login, wrong password, and /api/auth/me", async () => {
@@ -59,6 +95,12 @@ describe("Server Auth, Room Lifecycle, and Asset Security", () => {
     expect(meRes.json().user.username).toBe("player1");
   });
 
+  it("returns 201 and 409 for simultaneous registration of the same username",async()=>{
+    bundle=await createServer({dbPath:":memory:",authSecret:"test"});
+    const request=()=>bundle!.app.inject({method:"POST",url:"/api/auth/register",payload:{username:"doubleclick",password:"samplepassword",nickname:"新用户"}});
+    const responses=await Promise.all([request(),request()]);expect(responses.map(r=>r.statusCode).sort()).toEqual([201,409]);
+  });
+
   it("manages room creation, join, AI backfill on start, and fog-of-war initial state", async () => {
     bundle = await createServer({ dbPath: ":memory:", authSecret: "test-secret" });
 
@@ -90,10 +132,11 @@ describe("Server Auth, Room Lifecycle, and Asset Security", () => {
     const stateU1 = started.statesByUser.get(u1.id);
     const stateU2 = started.statesByUser.get(u2.id);
     expect(stateU1?.players.length).toBe(5);
-    expect(stateU1?.myIdentity).toBe("zhu");
-    expect(stateU2?.myIdentity).toBe("fan");
-    // Host cannot see guest's unrevealed identity
-    expect(stateU1?.players.find((p) => p.playerId === u2.id)?.identity).toBe("unknown");
+    expect(stateU1?.myIdentity).toBe(bundle.roomManager.getGameStateForUser(u1.id)?.myIdentity);
+    expect(stateU2?.myIdentity).toBe(bundle.roomManager.getGameStateForUser(u2.id)?.myIdentity);
+    expect(stateU1?.players.filter((p) => p.identity === "zhu")).toHaveLength(1);
+    expect(stateU1?.players.find((p) => p.playerId === u2.id)?.identity)
+      .toBe(stateU2?.myIdentity === "zhu" ? "zhu" : "unknown");
   });
 
   it("blocks path traversal on /assets/* routes and serves real reference assets", async () => {
@@ -107,7 +150,7 @@ describe("Server Auth, Room Lifecycle, and Asset Security", () => {
 
     const realAsset = await bundle.app.inject({
       method: "GET",
-      url: "/assets/core/package.json",
+      url: "/assets/beautify/image/character/caocao.jpg",
     });
     expect(realAsset.statusCode).toBe(200);
     expect(realAsset.headers["cache-control"]).toContain("max-age=86400");
@@ -126,6 +169,9 @@ describe("Server Auth, Room Lifecycle, and Asset Security", () => {
 
     expect(cardRes.statusCode).toBe(200);
     expect(cardRes.headers["content-type"]).toBe("image/png");
+    const unchanged=await bundle.app.inject({method:"GET",url:"/assets/beautify/image/card/sha.png",
+      headers:{"If-None-Match":String(cardRes.headers.etag)}});
+    expect(unchanged.statusCode).toBe(304); expect(unchanged.rawPayload).toHaveLength(0);
     expect(cardRes.headers["cache-control"]).toContain("max-age=86400");
 
     expect(portraitRes.statusCode).toBe(200);

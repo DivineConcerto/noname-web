@@ -246,7 +246,7 @@ export class GameEvent {
       if (this.parent) {
         this.parent.childEvents.push(this);
       }
-      this.ctx.eventHistory.push(this);
+      this.ctx.recordEvent(this);
       this.manager.setStatusEvent(this, true);
       try {
         await this.loop();

@@ -1,58 +1,57 @@
-# 无名杀 · C/S 联机网页版 (noname-web)
+# 无名杀 · TypeScript 联机网页版
 
-基于无名杀（Noname v1.11.7）规则体系与十周年UI / 手杀ui 美化资源重构的 TypeScript C/S 架构在线三国杀。无需下载客户端，浏览器点开即玩，支持账号注册登录、好友组队开房、空位自动人机补位、战争迷雾权威判定与断线重连。
+浏览器注册、开房、选将、出牌；服务端判定规则，为每位玩家分别下发身份和可见的牌。支持 **2–8 人身份局**、真人同房、AI 补位和同一服务进程内的掉线重连。标准牌堆、军争及独立应变牌堆可选。国战、斗地主、单挑和对决不是已移植模式。本项目不是原版引擎的等价替换。
 
-## 目录结构
+## 本机启动
 
-- `packages/protocol` (`@noname/protocol`)：前后端共享 TypeScript 类型与 Zod 校验协议
-- `packages/engine` (`@noname/engine`)：无头虚拟 DOM、GameEvent 事件引擎、技能注册表、标准包 108 牌与 25 武将、身份场规则引擎与服务端 AI
-- `apps/server` (`@noname/server`)：Fastify 5 + WebSocket + Node 24 `node:sqlite` 认证/房间/对局/资源与静态前端单端口服务
-- `apps/web` (`@noname/web`)：Vite 7 + TypeScript 浏览器客户端（十周年UI + 手杀ui 界面、目标指示线、伤害/技能特效、按需音效）
+需要 Node.js 24 和 pnpm 10.34.10（可用 Corepack）。参考图片、音效、字体和动画不在这个源码包里。准备两个参考检出；如果已有克隆，直接设置目录即可，无需重新下载：
 
-## 快速开始
-
-### 1. 安装依赖与构建
-
-```bash
-pnpm install
-pnpm -r build
+```text
+工作目录/
+├── noname-web/                  ← 本项目
+└── refs/
+    ├── noname/                  ← libnoname/noname
+    │   └── apps/core/
+    └── noname-for-dummies/      ← lieren2023/noname-for-dummies
 ```
 
-### 2. 开发模式
+在 noname-web 目录执行：
 
-分别启动后端（端口 3100）与前端开发服务器（端口 5173，自动代理 `/api`、`/ws`、`/assets`）：
-
-```bash
-pnpm dev:server
-pnpm dev:web
+```sh
+corepack pnpm install --frozen-lockfile
+corepack pnpm build
+HOST=127.0.0.1 PORT=3100 corepack pnpm start
 ```
 
-### 3. 生产单端口部署
+打开 **http://127.0.0.1:3100**，注册账号，创建房间并点击「开始对局」。要测试双人联机，请用另一个浏览器配置文件登录另一账号，加入同一房间并「准备」。要使用应变的整副原始牌堆，选择「应变篇 (独立牌堆 161 张)」，不要选择用于兼容旧玩法的「应变精选」扩充。
 
-构建完成后直接启动服务端，服务端会自动托管 `apps/web/dist` 前端静态页面，API、WebSocket、美化资源与网页客户端统一运行在单个端口：
+资源位于其他目录时，先设置 `NONAME_REFS_DIR=/path/to/refs`，或分别设置 `CORE_DIR`（指到无名杀的 apps/core）与 `BEAUTIFY_DIR`（指到美化包根目录）。用于验证的 Git 版本见 [来源与素材说明](docs/SOURCE-NOTICES.md)。不需要运行参考仓库的构建脚本。
 
-```bash
-pnpm -r build
-PORT=3100 JWT_SECRET="your-strong-secret" pnpm start
+## 开发和部署
+
+- `packages/protocol`：前后端共享协议与数据校验；`packages/engine`：无界面规则、牌区、AI 和按玩家投影。
+- `apps/server`：Fastify / WebSocket / SQLite。构建后统一托管网页、API、WebSocket 与游戏资源。
+- `apps/web`：Vite / TypeScript，使用十周年 UI 与手杀 UI 的资源。
+- 开发时分别运行 `corepack pnpm dev:server` 与 `corepack pnpm dev:web`（5173 代理至 3100）。
+- `HOST` / `PORT` 控制监听地址；`DB_PATH` 控制 SQLite 账号库位置；所有人离线的房间保留 15 分钟。对局在内存中，重启服务器不会恢复上一局。
+- 生产使用 `NODE_ENV=production`，通过机密配置注入独立生成的 `JWT_SECRET`（至少 32 字节），不要提交秘密或复制示例口令。对外部署应使用 HTTPS / WSS，先完成素材许可、备份、容量、可观测性与目标设备验收。这里没有执行公网发布。
+
+## 验证
+
+```sh
+corepack pnpm build
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm exec playwright install chromium --only-shell
+corepack pnpm test:e2e
+corepack pnpm audit:parity
+corepack pnpm catalog:check
+corepack pnpm bench:projection
+node scripts/soak.mjs 100 classic 1
+node scripts/soak.mjs 100 full 1
+node scripts/soak.mjs 100 curated 1
 ```
 
-浏览器访问 `http://<你的服务器IP>:3100` 即可注册并开局。
+已有本机 Chromium 时，可用 `CHROMIUM_PATH=/absolute/path/to/chromium corepack pnpm test:e2e`；浏览器测试自启单端口服务，使用内存数据库。引擎模拟支持按种子复现，不会创建真实账号。牌堆/武将审核读取本地上游源码，浏览器测试与资源清单测试也需要两个参考目录。
 
-## 环境变量
-
-| 变量名 | 默认值 | 说明 |
-| --- | --- | --- |
-| `PORT` | `3100` | HTTP / WebSocket 监听端口 |
-| `HOST` | `0.0.0.0` | 监听地址 |
-| `DB_PATH` | `./data/noname.db` | SQLite 用户数据库路径 |
-| `JWT_SECRET` | 开发默认密钥 | 登录令牌 HMAC-SHA256 签名密钥（生产环境务必设置） |
-| `BEAUTIFY_DIR` | `/workspace/refs/noname-for-dummies` | 十周年UI / 手杀ui 资源根目录 |
-| `CORE_DIR` | `/workspace/refs/noname/apps/core` | 无名杀本体资源回退目录 |
-
-## 测试与检查
-
-```bash
-pnpm -r typecheck
-pnpm -r build
-pnpm test
-```
+[本次改动、验收与剩余差距](docs/DELIVERY.zh-CN.md) · [逐武将对照与牌堆数据](docs/parity-audit.json)

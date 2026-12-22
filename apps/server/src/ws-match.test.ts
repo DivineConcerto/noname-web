@@ -115,3 +115,36 @@ describe("End-to-End WebSocket Playable Match", () => {
     expect(latest.myIdentity).toBeTruthy();
   });
 });
+
+it("finishes a real two-seat WebSocket game, acknowledges every completed human choice and emits a final winner",async()=>{
+  const {app,authService}=await createServer({dbPath:":memory:",authSecret:"ws-fixture"});
+  const address=await app.listen({port:0,host:"127.0.0.1"});
+  const auth=await authService.register({username:"fullmatch",password:"localtest123",nickname:"真人"});
+  const ws=new WebSocket(address.replace("http:","ws:")+"/ws?token="+auth.token);
+  try {
+    const {defaultFallbackChoice}=await import("@noname/engine");
+    const result=await new Promise<{state: ClientGameState;issued:Set<string>;closed:Set<string>; sequences:number[]}>((resolve,reject)=>{
+      let started=false;const issued=new Set<string>(),closed=new Set<string>(),sequences:number[]=[];
+      const timeout=setTimeout(()=>reject(new Error("full match did not finish")),18000);
+      const send=(x:object)=>ws.send(JSON.stringify(x));
+      ws.addEventListener("error",()=>{clearTimeout(timeout);reject(new Error("WebSocket failed"));});
+      ws.addEventListener("message",e=>{
+        const msg=JSON.parse(String(e.data)) as ServerToClientMessage;
+        if(msg.type==="auth:ok")send({type:"room:create",payload:{name:"实测",mode:"identity",maxPlayers:2,autoFillAI:true,cardPacks:["standard"],characterPacks:["standard"]}});
+        if(msg.type==="room:state" && !started && msg.payload.room?.status==="waiting"){started=true;send({type:"room:start"});}
+        if(msg.type==="game:choice_request"){
+          const req=msg.payload;issued.add(req.choiceId);send({type:"game:choice_response",payload:defaultFallbackChoice(req)});
+        }
+        if(msg.type==="game:choice_closed")closed.add(msg.payload.choiceId);
+        if(msg.type==="game:state"){
+          sequences.push(msg.payload.seq);
+          if(msg.payload.phase==="gameOver"){clearTimeout(timeout);resolve({state:msg.payload,issued,closed,sequences});}
+        }
+        if(msg.type==="error"){clearTimeout(timeout);reject(new Error(msg.payload.code+": "+msg.payload.message));}
+      });
+    });
+    expect(result.state.winner).toMatch(/^(fan|zhu)$/);expect(result.issued.size).toBeGreaterThan(1);
+    expect(result.closed).toEqual(result.issued);expect(result.sequences).toEqual([...result.sequences].sort((a,b)=>a-b));
+    expect(result.state.players.some(p=>!p.alive)).toBe(true);
+  } finally {ws.close();await app.close();}
+},25000);

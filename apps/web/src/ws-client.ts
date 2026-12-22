@@ -7,18 +7,22 @@ export class GameWsClient {
   private ws: WebSocket | null = null;
   private token: string | null = null;
   private reconnectTimer: number | null = null;
+  private retries = 0;
   private closedByUser = false;
   private readonly messageListeners = new Set<WsMessageListener>();
   private readonly statusListeners = new Set<WsStatusListener>();
 
   connect(token: string): void {
+    this.disconnect();
     this.token = token;
+    this.retries = 0;
     this.closedByUser = false;
     this.openSocket();
   }
 
   disconnect(): void {
     this.closedByUser = true;
+    this.token = null;
     if (this.reconnectTimer !== null) {
       window.clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
@@ -28,10 +32,12 @@ export class GameWsClient {
     this.emitStatus(false);
   }
 
-  send(msg: ClientToServerMessage): void {
+  send(msg: ClientToServerMessage): boolean {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(msg));
+      return true;
     }
+    return false;
   }
 
   onMessage(listener: WsMessageListener): () => void {
@@ -56,10 +62,13 @@ export class GameWsClient {
     this.ws = ws;
 
     ws.addEventListener("open", () => {
+      if (ws !== this.ws) return;
+      this.retries = 0;
       this.emitStatus(true);
     });
 
     ws.addEventListener("message", (event) => {
+      if (ws !== this.ws) return;
       try {
         const parsed = JSON.parse(String(event.data)) as ServerToClientMessage;
         for (const fn of this.messageListeners) fn(parsed);
@@ -68,10 +77,16 @@ export class GameWsClient {
       }
     });
 
-    ws.addEventListener("close", () => {
+    ws.addEventListener("close", (ev) => {
+      if (ws !== this.ws) return;
+      this.ws = null;
       this.emitStatus(false);
-      if (!this.closedByUser && this.token) {
-        this.reconnectTimer = window.setTimeout(() => this.openSocket(), 2000);
+      if (!this.closedByUser && this.token && ev.code !== 4001) {
+        const delay = Math.min(15000, 500 * 2 ** this.retries++) + Math.random() * 300;
+        this.reconnectTimer = window.setTimeout(() => {
+          this.reconnectTimer = null;
+          this.openSocket();
+        }, delay);
       }
     });
   }

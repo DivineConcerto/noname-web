@@ -65,6 +65,7 @@ export class SkillRegistry {
     match: MatchEngineApi
   ): Promise<void> {
     if (match.gameOver) return;
+    event.triggername = triggerName;
 
     // Order players starting from currentPlayer clockwise
     const alive = match.alivePlayers;
@@ -177,7 +178,7 @@ export class SkillRegistry {
         return false;
       }
       const eligibleCards = player
-        .getCards("he")
+        .cardsForPlay(true)
         .filter((c) => !s.filterCard || s.filterCard(c, player, match));
       const minCards = s.selectCard?.[0] ?? 1;
       return eligibleCards.length >= minCards;
